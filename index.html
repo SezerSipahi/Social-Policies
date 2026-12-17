@@ -272,6 +272,12 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .project-page-team { padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--blue-wash); font-size: 14px; }
 .project-page-team dt { margin-bottom: 4px; color: var(--ink); font-weight: 800; }
 .project-page-team > div + div { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.project-gallery { padding-block: 24px clamp(36px, 5vw, 64px); border-top: 1px solid var(--line); }
+.project-gallery .section-heading h2 { font-size: clamp(27px, 4vw, 39px); }
+.project-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 16px; }
+.project-gallery-grid figure { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+.project-gallery-grid img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--blue-wash); }
+.project-gallery-grid figcaption { padding: 10px 13px; color: var(--body); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 
 .project-section-heading {
   display: flex;
@@ -368,6 +374,14 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 .editor-fields textarea { resize: vertical; }
 .editor-wide { grid-column: 1 / -1; }
+.editor-gallery { min-width: 0; margin: 0; padding: 10px 13px 13px; border: 1px solid var(--line); border-radius: 8px; }
+.editor-gallery legend { padding-inline: 5px; font-size: 14px; font-weight: 800; }
+.editor-gallery input[type="file"] { max-width: 100%; }
+.editor-gallery p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.editor-photo-list { display: grid; gap: 9px; padding: 0; margin: 11px 0 0; list-style: none; }
+.editor-photo-list li { display: grid; grid-template-columns: 63px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.editor-photo-list img { width: 63px; height: 49px; border-radius: 5px; background: var(--blue-wash); object-fit: cover; }
+.editor-photo-list input { min-width: 0; }
 .project-form-status { padding: 8px 18px; color: #843c36; font-size: 13px; line-height: 1.5; }
 
 .programme { border-block: 1px solid var(--line); background: var(--blue-wash); }
@@ -468,6 +482,9 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .project-page-target { flex: 1 1 100%; }
   .quarter-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .editor-fields { grid-template-columns: minmax(0, 1fr); }
+  .editor-photo-list li { grid-template-columns: 48px minmax(0, 1fr); }
+  .editor-photo-list img { width: 48px; height: 44px; }
+  .editor-photo-list button { grid-column: 2; justify-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -491,7 +508,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   :root { background: #fff; }
   .masthead, .opening-actions, .field-photo, .quarter-navigation, .skip, .footer a, summary span,
   #manage-projects, .project-management, .project-status, .project-card-actions, .editor-dialog,
-  .project-page-link, .project-back, #edit-project-page { display: none !important; }
+  .project-page-link, .project-back, #edit-project-page, #edit-project-photos { display: none !important; }
   .shell { width: 100%; }
   .opening, .section { padding-block: 14px; }
   .opening-grid { display: block; padding-bottom: 0; }
@@ -506,6 +523,10 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .project-page-intro { margin-top: 0; }
   .project-page-intro h1 { font-size: 38px; }
   .project-page-body { gap: 20px; padding-block: 16px; }
+  .project-gallery { padding-block: 16px; }
+  #project-gallery-empty { display: none; }
+  .project-gallery:has(#project-gallery-empty:not([hidden])) { display: none; }
+  .project-gallery-grid figure { break-inside: avoid; }
   .project-page-plan > div, .project-page-team { break-inside: avoid; }
   .programme, .facts, .year-end, .month header span, .footer, .project-page-header, .project-page-team { background: #fff; }
 }
@@ -880,6 +901,16 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
         <dl class="project-page-plan" aria-label="Uygulama planı"></dl>
         <dl class="project-page-team" aria-label="Hedef kitle ve kurumlar"></dl>
       </div>
+      <section class="shell project-gallery" id="project-gallery" aria-labelledby="project-gallery-title" hidden>
+        <header class="section-heading project-section-heading">
+          <div>
+            <h2 id="project-gallery-title">Faaliyet fotoğrafları</h2>
+            <p id="project-gallery-empty">Bu proje için henüz fotoğraf eklenmedi.</p>
+          </div>
+          <button type="button" class="editor-button" id="edit-project-photos">Fotoğraf ekle</button>
+        </header>
+        <div class="project-gallery-grid" id="project-gallery-photos"></div>
+      </section>
     </section>
 
     <dialog id="project-dialog" class="editor-dialog" aria-labelledby="editor-title">
@@ -899,6 +930,13 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
           <label class="editor-wide">Uygulama adımları <small>Her adımı yeni bir satıra yazın. Dilerseniz ay veya dönem ekleyin.</small><textarea name="steps" rows="4" maxlength="2400"></textarea></label>
           <label>Beklenen çıktılar <textarea name="outputs" rows="2" maxlength="700"></textarea></label>
           <label>Başarı ölçütleri <textarea name="metrics" rows="2" maxlength="800"></textarea></label>
+          <fieldset class="editor-wide editor-gallery">
+            <legend>Faaliyet fotoğrafları</legend>
+            <label>Fotoğraf seç <input type="file" id="project-photo-input" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="project-photo-hint"></label>
+            <p id="project-photo-hint">JPG, PNG veya WebP dosyalarını seçin. Fotoğraflar web için boyutlandırılır.</p>
+            <p id="project-photo-status" class="project-status" role="status" hidden></p>
+            <ul id="project-photo-list" class="editor-photo-list" hidden></ul>
+          </fieldset>
         </div>
         <p id="project-form-status" class="project-form-status" role="alert" hidden></p>
         <footer class="editor-dialog-actions">
@@ -907,6 +945,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
         </footer>
       </form>
     </dialog>
+    <script type="application/json" id="project-photo-data">{}</script>
   </main>
 
   <footer class="footer">
@@ -924,6 +963,8 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   const fields = ["title", "summary", "target", "purpose", "audience", "lead", "partners", "outputs", "metrics"];
   const requiredFields = ["title", "summary", "purpose", "audience"];
   const draftKey = "usak-2027-social-policies.project-draft.v1";
+  const photoCapacity = 20 * 1024 * 1024;
+  const photoTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
   const list = document.querySelector("#project-list");
   const template = document.querySelector("#project-card-template");
   const manage = document.querySelector("#manage-projects");
@@ -935,10 +976,17 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   const form = document.querySelector("#project-form");
   const formStatus = document.querySelector("#project-form-status");
   const editorTitle = document.querySelector("#editor-title");
+  const saveButton = form.querySelector('button[type="submit"]');
+  const photoInput = document.querySelector("#project-photo-input");
+  const photoList = document.querySelector("#project-photo-list");
+  const photoStatus = document.querySelector("#project-photo-status");
+  const photoData = document.querySelector("#project-photo-data");
   const projectPage = document.querySelector("#project-page");
   const pageTitle = document.querySelector("#project-page-title");
   const pageBack = projectPage.querySelector(".project-back");
   const pageEdit = document.querySelector("#edit-project-page");
+  const gallery = document.querySelector("#project-gallery");
+  const galleryEdit = document.querySelector("#edit-project-photos");
   const pageStatus = document.querySelector("#project-page-status");
   const overview = document.querySelectorAll("#icerik > section:not(#project-page)");
   const homeTitle = document.title;
@@ -952,37 +1000,123 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     ["yonlendirme-title", "kadinlar-icin-guvenli-yonlendirme-agi"],
   ]);
 
+  const publishedPhotos = parseJson(photoData.textContent);
   const published = Array.from(list.querySelectorAll("[data-project-id]"), (card) => ({
     id: card.dataset.projectId,
     ...Object.fromEntries(fields.map((key) => [key, card.querySelector(`[data-project-field="${key}"]`).textContent])),
     steps: Array.from(card.querySelectorAll("[data-project-steps] li"), (step) => step.textContent),
+    ...photoFields(publishedPhotos?.[card.dataset.projectId]),
   }));
-  const publishedSignature = JSON.stringify(published);
+  const publishedSignature = projectSignature(published);
+  const databaseReady = openDraftDatabase().catch(() => null);
   let managing = false;
   let draft = null;
   let knownStorage = null;
+  let database = null;
+  let revision = 0;
   let storageAvailable = true;
+  let saving = false;
   let editingId = null;
+  let editingPhotos = [];
+  let editSession = 0;
+  let editTrigger = null;
   let pageRoute = null;
   let draftRoute = false;
+
+  function parseJson(value) {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+
+  function isPhoto(photo) {
+    return photo && typeof photo.id === "string" && typeof photo.caption === "string" &&
+      typeof photo.src === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo.src) &&
+      [photo.width, photo.height].every((size) => Number.isInteger(size) && size > 0 && size <= 1440);
+  }
+
+  function photoFields(photos) {
+    if (!Array.isArray(photos)) return {};
+    const valid = photos.filter(isPhoto);
+    return valid.length ? { photos: valid } : {};
+  }
+
+  function projectSignature(projects) {
+    return JSON.stringify(projects.map((project) => project.photos?.length
+      ? { ...project, photos: project.photos.map(({ id, caption }) => ({ id, caption })) }
+      : project));
+  }
 
   function isProject(project) {
     return project &&
       typeof project.id === "string" && /^[a-z0-9-]+$/.test(project.id) &&
       fields.every((key) => typeof project[key] === "string") &&
       requiredFields.every((key) => project[key].trim()) &&
-      Array.isArray(project.steps) && project.steps.every((step) => typeof step === "string");
+      Array.isArray(project.steps) && project.steps.every((step) => typeof step === "string") &&
+      (project.photos === undefined || (Array.isArray(project.photos) && project.photos.every(isPhoto)));
   }
 
-  function loadDraft() {
+  function openDraftDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("usak-2027-social-policies", 1);
+      let blocked = false;
+      request.onupgradeneeded = () => request.result.createObjectStore("drafts");
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error("Taslak deposu açılamadı."));
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => db.close();
+        if (blocked) db.close();
+        else resolve(db);
+      };
+    });
+  }
+
+  function accessDatabase(next) {
+    return new Promise((resolve, reject) => {
+      const reading = next === undefined;
+      const transaction = database.transaction("drafts", reading ? "readonly" : "readwrite");
+      const store = transaction.objectStore("drafts");
+      const request = store.get("current");
+      let result;
+      request.onsuccess = () => {
+        if (reading) {
+          result = request.result;
+        } else if ((request.result?.revision ?? 0) !== revision) {
+          result = "conflict";
+        } else {
+          result = revision + 1;
+          store.put({ revision: result, draft: next }, "current");
+        }
+      };
+      transaction.oncomplete = () => resolve(result);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
+  async function loadDraft() {
     if (!storageAvailable) return;
 
     try {
-      knownStorage = localStorage.getItem(draftKey);
-      const saved = JSON.parse(knownStorage);
-      const matchesPublic = JSON.stringify(saved?.projects) === publishedSignature;
+      database = await databaseReady;
+      const record = database ? await accessDatabase() : null;
+      revision = record?.revision ?? 0;
+      let saved = record?.draft;
+      if (!record) {
+        try {
+          knownStorage = localStorage.getItem(draftKey);
+          saved = parseJson(knownStorage);
+        } catch (error) {
+          if (!database) throw error;
+        }
+      }
       const validProjects = Array.isArray(saved?.projects) && saved.projects.every(isProject);
-      draft = validProjects && !matchesPublic &&
+      draft = validProjects && projectSignature(saved.projects) !== publishedSignature &&
         typeof saved.baseline === "string" &&
         new Set(saved.projects.map((project) => project.id)).size === saved.projects.length
         ? saved
@@ -992,16 +1126,23 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     }
   }
 
-  function storeDraft(next) {
+  async function storeDraft(next) {
     if (storageAvailable) {
       try {
-        if (localStorage.getItem(draftKey) !== knownStorage) return "conflict";
-        if (next) {
-          knownStorage = JSON.stringify(next);
-          localStorage.setItem(draftKey, knownStorage);
+        if (database) {
+          const updated = await accessDatabase(next);
+          if (updated === "conflict") return updated;
+          revision = updated;
         } else {
-          localStorage.removeItem(draftKey);
-          knownStorage = null;
+          if (localStorage.getItem(draftKey) !== knownStorage) return "conflict";
+          if (next) {
+            const serialized = JSON.stringify(next);
+            localStorage.setItem(draftKey, serialized);
+            knownStorage = serialized;
+          } else {
+            localStorage.removeItem(draftKey);
+            knownStorage = null;
+          }
         }
       } catch {
         storageAvailable = false;
@@ -1019,6 +1160,142 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     element.hidden = !message;
     element.textContent = message;
   }
+
+  function photoImage(photo, alt) {
+    const image = document.createElement("img");
+    image.src = photo.src;
+    image.width = photo.width;
+    image.height = photo.height;
+    image.alt = alt;
+    image.loading = "lazy";
+    image.decoding = "async";
+    return image;
+  }
+
+  function renderGallery(project) {
+    gallery.hidden = !project;
+    const photos = project?.photos ?? [];
+    gallery.querySelector("#project-gallery-empty").hidden = photos.length > 0;
+    galleryEdit.textContent = photos.length ? "Fotoğrafları düzenle" : "Fotoğraf ekle";
+    gallery.querySelector("#project-gallery-photos").replaceChildren(...photos.map((photo) => {
+      const figure = document.createElement("figure");
+      figure.append(photoImage(photo, photo.caption || `${project.title} faaliyet fotoğrafı`));
+      if (photo.caption) {
+        const caption = document.createElement("figcaption");
+        caption.textContent = photo.caption;
+        figure.append(caption);
+      }
+      return figure;
+    }));
+  }
+
+  function renderPhotoEditor() {
+    photoList.hidden = editingPhotos.length === 0;
+    photoList.replaceChildren(...editingPhotos.map((photo, index) => {
+      const item = document.createElement("li");
+      const label = document.createElement("label");
+      label.textContent = `Fotoğraf ${index + 1} açıklaması`;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 180;
+      input.value = photo.caption;
+      input.addEventListener("input", () => { photo.caption = input.value; });
+      label.append(input);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "editor-link editor-delete";
+      remove.textContent = "Kaldır";
+      remove.setAttribute("aria-label", `${index + 1}. fotoğrafı kaldır`);
+      remove.addEventListener("click", () => {
+        editingPhotos = editingPhotos.filter((item) => item !== photo);
+        renderPhotoEditor();
+        showMessage(photoStatus, "Fotoğraf düzenlemeden kaldırıldı.");
+        (photoList.children[index]?.querySelector("input") ?? photoInput).focus();
+      });
+      item.append(photoImage(photo, ""), label, remove);
+      return item;
+    }));
+  }
+
+  function preparePhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        try {
+          const scale = Math.min(1, 1440 / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext("2d", { alpha: false });
+          context.fillStyle = "white";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve({
+            id: crypto.getRandomValues(new Uint32Array(3)).join("-"),
+            src: canvas.toDataURL("image/jpeg", 0.84),
+            caption: "",
+            width: canvas.width,
+            height: canvas.height,
+          });
+        } catch (error) {
+          reject(error);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Fotoğraf okunamadı."));
+      };
+      image.src = url;
+    });
+  }
+
+  photoInput.addEventListener("change", async () => {
+    const files = Array.from(photoInput.files);
+    if (!files.length) return;
+    photoInput.value = "";
+    photoInput.disabled = true;
+    saveButton.disabled = true;
+    const session = editSession;
+    const otherPhotos = projectsInEditor().filter((item) => item.id !== editingId).flatMap((item) => item.photos ?? []);
+    const usedByOtherProjects = otherPhotos.reduce((size, photo) => size + photo.src.length, 0);
+    let added = 0;
+    let unreadable = 0;
+    let overCapacity = 0;
+    showMessage(photoStatus, "Fotoğraflar hazırlanıyor…");
+
+    for (const file of files) {
+      if (session !== editSession || !editor.open) return;
+      try {
+        if (!photoTypes.has(file.type)) throw new Error("Desteklenmeyen fotoğraf biçimi.");
+        const photo = await preparePhoto(file);
+        if (session !== editSession || !editor.open) return;
+        if (!isPhoto(photo)) throw new Error("Fotoğraf alınamadı.");
+        const usedHere = editingPhotos.reduce((size, item) => size + item.src.length, 0);
+        if (usedByOtherProjects + usedHere + photo.src.length > photoCapacity) {
+          overCapacity += 1;
+          continue;
+        }
+        editingPhotos.push(photo);
+        added += 1;
+      } catch {
+        unreadable += 1;
+      }
+    }
+
+    if (session !== editSession || !editor.open) return;
+    renderPhotoEditor();
+    showMessage(photoStatus, [
+      added ? `${added} fotoğraf hazır. Açıklama ekleyip taslağı kaydedebilirsiniz.` : "",
+      unreadable ? `${unreadable} dosya okunamadı. JPG, PNG veya WebP seçin.` : "",
+      overCapacity ? `Yayın dosyasının boyut sınırı nedeniyle ${overCapacity} fotoğraf eklenemedi. Yer açmak için başka fotoğrafları kaldırabilirsiniz.` : "",
+    ].filter(Boolean).join(" "));
+    photoInput.disabled = false;
+    saveButton.disabled = false;
+    photoInput.focus();
+  });
 
   function projectSlug(project) {
     return projectSlugs.get(project.id) ?? project.id.replace(/^proje-/, "");
@@ -1104,6 +1381,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 
     const body = projectPage.querySelector("#project-page-body");
     body.hidden = !project;
+    renderGallery(project);
     if (!project) return;
 
     const groups = Array.from(fillCard(project).querySelectorAll(".project-disclosure dl > div:not([hidden])"));
@@ -1154,29 +1432,38 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 
   function focusEdit(projectId) {
     if (pageRoute !== null) {
-      pageEdit.focus();
+      (editTrigger ?? pageEdit).focus();
       return;
     }
     const card = Array.from(list.children).find((item) => item.dataset.projectId === projectId);
     (card?.querySelector('[data-action="edit"]') ?? add).focus();
   }
 
-  function openEditor(project) {
+  function openEditor(project, trigger = null) {
     form.reset();
+    editSession += 1;
+    editTrigger = trigger;
+    editingPhotos = (project?.photos ?? []).map((photo) => ({ ...photo }));
     editingId = project?.id ?? null;
     editorTitle.textContent = project ? "Projeyi düzenle" : "Proje ekle";
     for (const key of fields) form.elements.namedItem(key).value = project?.[key] ?? "";
     form.elements.namedItem("steps").value = project?.steps.join("\n") ?? "";
     showMessage(formStatus, "");
+    showMessage(photoStatus, "");
+    photoInput.disabled = false;
+    saveButton.disabled = false;
+    renderPhotoEditor();
     editor.showModal();
-    form.elements.namedItem("title").focus();
+    (trigger === galleryEdit ? photoInput : form.elements.namedItem("title")).focus();
   }
 
-  function persistProjects(projects, message) {
-    const next = JSON.stringify(projects) === publishedSignature
+  async function persistProjects(projects, message) {
+    const next = projectSignature(projects) === publishedSignature
       ? null
       : { baseline: draft?.baseline ?? publishedSignature, projects };
-    const result = storeDraft(next);
+    saving = true;
+    const result = await storeDraft(next);
+    saving = false;
     if (result === "conflict") return false;
 
     if (pageRoute !== null) {
@@ -1190,34 +1477,47 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     return true;
   }
 
-  manage.addEventListener("click", () => {
+  manage.addEventListener("click", async () => {
+    if (saving) return;
+    manage.disabled = true;
     managing = !managing;
-    if (managing) loadDraft();
+    if (managing) await loadDraft();
     render();
+    manage.disabled = false;
     const olderDraft = managing && draft && draft.baseline !== publishedSignature;
     showMessage(status, olderDraft ? "Bu taslak, sitenin önceki sürümünden kalmış. Yayın dosyası hazırlamadan önce değişiklikleri kontrol edin." : "");
     if (managing) add.focus();
   });
 
-  add.addEventListener("click", () => openEditor());
-  pageEdit.addEventListener("click", () => {
-    loadDraft();
+  add.addEventListener("click", () => { if (!saving) openEditor(); });
+  async function openPageEditor(event) {
+    if (saving || editor.open) return;
+    const trigger = event.currentTarget;
+    await loadDraft();
+    if (editor.open) return;
     const project = projectsInEditor().find((item) => projectSlug(item) === pageRoute);
     if (project) {
-      openEditor(project);
+      openEditor(project, trigger);
     } else {
       showMessage(pageStatus, "Bu proje taslağınızdan kaldırılmış. Taslağı proje listesinden açabilirsiniz.");
     }
-  });
+  }
+  pageEdit.addEventListener("click", openPageEditor);
+  galleryEdit.addEventListener("click", openPageEditor);
   list.addEventListener("click", keepSessionDraft);
   pageBack.addEventListener("click", keepSessionDraft);
   window.addEventListener("popstate", () => {
     const params = new URLSearchParams(location.search);
     if (params.get("proje") !== pageRoute || (params.get("taslak") === "1") !== draftRoute) readRoute();
   });
-  list.addEventListener("click", (event) => {
+  window.addEventListener("pageshow", async (event) => {
+    if (!event.persisted || editor.open || saving) return;
+    await loadDraft();
+    render();
+  });
+  list.addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]");
-    if (!managing || !button) return;
+    if (!managing || !button || saving) return;
 
     const projects = projectsInEditor();
     const id = button.closest("[data-project-id]").dataset.projectId;
@@ -1227,7 +1527,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     if (button.dataset.action === "edit") {
       openEditor(project);
     } else if (window.confirm(`“${project.title}” taslaktan kaldırılsın mı?`)) {
-      if (persistProjects(projects.filter((item) => item.id !== id), "Proje taslaktan kaldırıldı.")) {
+      if (await persistProjects(projects.filter((item) => item.id !== id), "Proje taslaktan kaldırıldı.")) {
         add.focus();
       } else {
         showMessage(status, "Taslak başka bir sekmede değişti. Düzenlemeyi kapatıp yeniden açın.");
@@ -1236,17 +1536,26 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   });
 
   for (const id of ["close-editor", "cancel-editor"]) {
-    document.getElementById(id).addEventListener("click", () => editor.close());
+    document.getElementById(id).addEventListener("click", () => { if (!saving) editor.close(); });
   }
+  editor.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
+  editor.addEventListener("close", () => {
+    if (editor.open) return;
+    editSession += 1;
+    editingPhotos = [];
+    photoList.replaceChildren();
+  });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (saving || saveButton.disabled) return;
     const values = new FormData(form);
     const projects = projectsInEditor();
     const project = {
       id: editingId ?? newProjectId(String(values.get("title")), projects),
       ...Object.fromEntries(fields.map((key) => [key, String(values.get(key)).trim()])),
       steps: String(values.get("steps")).split(/\r?\n/).map((step) => step.trim()).filter(Boolean),
+      ...photoFields(editingPhotos.map((photo) => ({ ...photo, caption: photo.caption.trim() }))),
     };
 
     const missing = requiredFields.find((key) => !project[key]);
@@ -1257,7 +1566,10 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     }
 
     const next = editingId ? projects.map((item) => item.id === editingId ? project : item) : [...projects, project];
-    if (!persistProjects(next, editingId ? "Proje taslakta güncellendi." : "Proje taslağa eklendi.")) {
+    saveButton.disabled = true;
+    const saved = await persistProjects(next, editingId ? "Proje taslakta güncellendi." : "Proje taslağa eklendi.");
+    saveButton.disabled = false;
+    if (!saved) {
       showMessage(formStatus, "Taslak başka bir sekmede değişti. Girdiklerinizi kopyalayıp düzenlemeyi yeniden açın.");
       return;
     }
@@ -1266,9 +1578,11 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     focusEdit(project.id);
   });
 
-  discard.addEventListener("click", () => {
-    if (!window.confirm("Bu tarayıcıdaki proje taslağı silinsin ve yayımlanan sürüme dönülsün mü?")) return;
-    const result = storeDraft(null);
+  discard.addEventListener("click", async () => {
+    if (saving || !window.confirm("Bu tarayıcıdaki proje taslağı silinsin ve yayımlanan sürüme dönülsün mü?")) return;
+    saving = true;
+    const result = await storeDraft(null);
+    saving = false;
     if (result === "conflict") {
       showMessage(status, "Taslak başka bir sekmede değişti. Düzenlemeyi kapatıp yeniden açın.");
       return;
@@ -1327,10 +1641,15 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   }
 
   publish.addEventListener("click", async () => {
+    if (saving) return;
     publish.disabled = true;
     try {
       const page = publication.cloneNode(true);
-      paintProjects(page, projectsInEditor());
+      const projects = projectsInEditor();
+      paintProjects(page, projects);
+      const photos = Object.fromEntries(projects.filter((project) => project.photos?.length)
+        .map((project) => [project.id, project.photos]));
+      page.querySelector("#project-photo-data").textContent = JSON.stringify(photos).replaceAll("<", "\\u003c");
       await inlineAssets(page);
       const download = document.createElement("a");
       download.download = "index.html";
@@ -1345,9 +1664,10 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     }
   });
 
-  loadDraft();
-  manage.hidden = false;
-  readRoute();
+  loadDraft().then(() => {
+    manage.hidden = false;
+    readRoute();
+  });
 })();
 
 const periodControl = document.querySelector("#quarter-navigation");
