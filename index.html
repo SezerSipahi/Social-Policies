@@ -408,6 +408,16 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   padding: 17px 18px;
 }
 .editor-fields label { display: grid; gap: 5px; font-size: 13px; font-weight: 800; }
+.beneficiary-fields { grid-template-columns: minmax(0, 1fr); }
+.beneficiary-fields > p { color: var(--body); font-size: 13px; line-height: 1.55; }
+.beneficiary-fields > label { margin-bottom: -8px; }
+.beneficiary-status:empty, .beneficiary-list:empty { display: none; }
+.beneficiary-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.beneficiary-list li { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--blue-wash); }
+.beneficiary-list dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font-size: 13px; line-height: 1.55; }
+.beneficiary-list dt { color: var(--ink); font-weight: 800; }
+.beneficiary-list dd { color: var(--body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.beneficiary-list .editor-toolbar { margin-top: 5px; }
 .editor-fields small { color: var(--muted); font-size: 11px; font-weight: 650; }
 .editor-fields :is(input, textarea) {
   width: 100%;
@@ -618,6 +628,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
       </nav>
       <div class="masthead-actions">
         <button type="button" class="print-trigger" id="print-plan" hidden>Planı yazdır</button>
+        <button type="button" class="editor-link" id="open-beneficiary-records" hidden>İhtiyaç sahibi kayıtları</button>
         <button type="button" class="editor-link" id="site-admin" hidden>GitHub ile yönet</button>
       </div>
     </div>
@@ -1023,6 +1034,28 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
       </section>
     </section>
 
+    <dialog id="beneficiary-records-dialog" class="editor-dialog" aria-labelledby="beneficiary-records-title">
+      <form id="beneficiary-records-form" method="dialog" autocomplete="off">
+        <header class="editor-dialog-header">
+          <h3 id="beneficiary-records-title">İhtiyaç sahibi kayıtları</h3>
+          <button type="button" class="editor-link" id="close-beneficiary-records">Kapat</button>
+        </header>
+        <div class="editor-fields beneficiary-fields">
+          <p>Adres ve telefon kayıtları bu tarayıcıda şifreli saklanır.</p>
+          <label for="beneficiary-address">Adres</label>
+          <textarea id="beneficiary-address" rows="3" maxlength="600" spellcheck="false" required></textarea>
+          <label for="beneficiary-phone">Telefon</label>
+          <input type="tel" id="beneficiary-phone" maxlength="32" inputmode="tel" required>
+          <div class="editor-toolbar">
+            <button type="submit" class="editor-button editor-primary" id="save-beneficiary-record" disabled>Kaydı ekle</button>
+            <button type="button" class="editor-link" id="cancel-beneficiary-edit" hidden>Düzenlemeyi iptal et</button>
+          </div>
+          <p class="beneficiary-status" id="beneficiary-records-status" role="status"></p>
+          <ul class="beneficiary-list" id="beneficiary-records-list" aria-label="Kayıtlı adres ve telefonlar"></ul>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="project-dialog" class="editor-dialog" aria-labelledby="editor-title">
       <form id="project-form">
         <header class="editor-dialog-header">
@@ -1367,6 +1400,257 @@ const galleryPublisher = (() => {
   }
 
   return { enabled, samePhotos, serialize, publish, verify, verifyConnection, connect, disconnect };
+})();
+
+const beneficiaryRecords = (() => {
+  const trigger = document.querySelector("#open-beneficiary-records");
+  const dialog = document.querySelector("#beneficiary-records-dialog");
+  const form = document.querySelector("#beneficiary-records-form");
+  const addressField = document.querySelector("#beneficiary-address");
+  const phoneField = document.querySelector("#beneficiary-phone");
+  const saveButton = document.querySelector("#save-beneficiary-record");
+  const cancelEdit = document.querySelector("#cancel-beneficiary-edit");
+  const status = document.querySelector("#beneficiary-records-status");
+  const list = document.querySelector("#beneficiary-records-list");
+  const encoder = new TextEncoder();
+  const associatedData = encoder.encode("usak-2027-beneficiary-records");
+  let database;
+  let authorized = false;
+  let snapshot = null;
+  let editingId = null;
+  let busy = false;
+  let view = 0;
+
+  function openDatabase() {
+    database ??= new Promise((resolve, reject) => {
+      const request = indexedDB.open("usak-2027-private-records", 1);
+      let blocked = false;
+      request.onupgradeneeded = () => request.result.createObjectStore("records");
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error("Kayıt deposu açılamadı."));
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        if (blocked) {
+          db.close();
+          return;
+        }
+        db.onversionchange = () => {
+          db.close();
+          database = undefined;
+        };
+        resolve(db);
+      };
+    });
+    return database.catch((error) => {
+      database = undefined;
+      throw error;
+    });
+  }
+
+  async function readRecords() {
+    const db = await openDatabase();
+    const stored = await new Promise((resolve, reject) => {
+      const transaction = db.transaction("records");
+      const request = transaction.objectStore("records").get("current");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (!stored) return { revision: null, key: null, items: [] };
+
+    const { revision, key, iv, ciphertext } = stored;
+    const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: associatedData }, key, ciphertext);
+    const items = JSON.parse(new TextDecoder().decode(data));
+    return { revision, key, items };
+  }
+
+  async function writeRecords(previous, items, version) {
+    const key = previous.key ?? await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: associatedData }, key,
+      encoder.encode(JSON.stringify(items)));
+    const revision = crypto.randomUUID();
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction("records", "readwrite");
+      const store = transaction.objectStore("records");
+      const lookup = store.get("current");
+      let saved = false;
+      lookup.onsuccess = () => {
+        if (!isCurrent(version) || (lookup.result?.revision ?? null) !== previous.revision) return;
+        store.put({ revision, key, iv, ciphertext }, "current");
+        saved = true;
+      };
+      transaction.oncomplete = () => resolve(saved ? { revision, key, items } : null);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
+  function isCurrent(version) {
+    return authorized && dialog.open && version === view;
+  }
+
+  function setBusy(pending) {
+    busy = pending;
+    saveButton.disabled = busy || !snapshot;
+  }
+
+  function resetForm() {
+    form.reset();
+    editingId = null;
+    saveButton.textContent = "Kaydı ekle";
+    cancelEdit.hidden = true;
+  }
+
+  function renderList() {
+    list.replaceChildren(...snapshot.items.map((item, index) => {
+      const row = document.createElement("li");
+      const values = document.createElement("dl");
+      for (const [label, content] of [["Adres", item.address], ["Telefon", item.phone]]) {
+        const name = document.createElement("dt");
+        name.textContent = label;
+        const value = document.createElement("dd");
+        value.textContent = content;
+        values.append(name, value);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "editor-toolbar";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "editor-link";
+      edit.textContent = "Düzenle";
+      edit.setAttribute("aria-label", `${index + 1}. kaydı düzenle`);
+      edit.addEventListener("click", () => {
+        if (!authorized || busy) return;
+        editingId = item.id;
+        addressField.value = item.address;
+        phoneField.value = item.phone;
+        saveButton.textContent = "Değişiklikleri kaydet";
+        cancelEdit.hidden = false;
+        status.textContent = "";
+        addressField.focus();
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "editor-link editor-delete";
+      remove.textContent = "Sil";
+      remove.setAttribute("aria-label", `${index + 1}. kaydı sil`);
+      remove.addEventListener("click", async () => {
+        if (!authorized || busy || !window.confirm("Adres ve telefon kaydı bu tarayıcıdan silinsin mi?")) return;
+        const saved = await updateRecords(snapshot.items.filter((record) => record.id !== item.id), "Kayıt silindi.");
+        if (saved && editingId === item.id) resetForm();
+        if (saved) addressField.focus();
+      });
+      actions.append(edit, remove);
+      row.append(values, actions);
+      return row;
+    }));
+  }
+
+  async function updateRecords(items, message) {
+    const version = view;
+    setBusy(true);
+    try {
+      const updated = await writeRecords(snapshot, items, version);
+      if (!isCurrent(version)) return false;
+      if (!updated) {
+        const latest = await readRecords();
+        if (!isCurrent(version)) return false;
+        snapshot = latest;
+        renderList();
+        status.textContent = "Kayıtlar başka bir sekmede güncellendi. Son hâlini kontrol edip işlemi yeniden deneyin.";
+        return false;
+      }
+      snapshot = updated;
+      renderList();
+      status.textContent = message;
+      return true;
+    } catch {
+      if (isCurrent(version)) status.textContent = "Kayıt güncellenemedi. Tarayıcınızdaki site depolamasını kontrol edin.";
+      return false;
+    } finally {
+      if (isCurrent(version)) setBusy(false);
+    }
+  }
+
+  trigger.addEventListener("click", async () => {
+    if (!authorized || dialog.open) return;
+    const version = ++view;
+    snapshot = null;
+    resetForm();
+    list.replaceChildren();
+    dialog.showModal();
+    setBusy(true);
+    status.textContent = "Kayıtlar açılıyor…";
+    try {
+      const current = await readRecords();
+      if (!isCurrent(version)) return;
+      snapshot = current;
+      renderList();
+      status.textContent = snapshot.items.length ? "" : "Henüz kayıt eklenmedi.";
+      addressField.focus();
+    } catch {
+      if (isCurrent(version)) status.textContent = "Kayıtlar açılamadı. Tarayıcınızdaki site depolamasını kontrol edin.";
+    } finally {
+      if (isCurrent(version)) setBusy(false);
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!authorized || !dialog.open || busy || !snapshot) return;
+    const address = addressField.value.trim();
+    const phone = phoneField.value.trim();
+    if (!address) {
+      status.textContent = "Adresi girin.";
+      addressField.focus();
+      return;
+    }
+    const digits = phone.replace(/\D/g, "");
+    if (!/^\+?[\d\s().-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+      status.textContent = "Telefon numarasını kontrol edin.";
+      phoneField.focus();
+      return;
+    }
+    if (editingId && !snapshot.items.some((item) => item.id === editingId)) {
+      status.textContent = "Bu kayıt başka bir sekmede silindi. Yeni kayıt için düzenlemeyi iptal edin.";
+      return;
+    }
+    const record = { id: editingId ?? crypto.randomUUID(), address, phone };
+    const items = editingId ? snapshot.items.map((item) => item.id === editingId ? record : item) : [record, ...snapshot.items];
+    if (await updateRecords(items, editingId ? "Kayıt güncellendi." : "Kayıt eklendi.")) {
+      resetForm();
+      addressField.focus();
+    }
+  });
+
+  document.querySelector("#close-beneficiary-records").addEventListener("click", () => dialog.close());
+  cancelEdit.addEventListener("click", () => {
+    if (busy) return;
+    resetForm();
+    status.textContent = "";
+    addressField.focus();
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    view += 1;
+    snapshot = null;
+    resetForm();
+    setBusy(false);
+    list.replaceChildren();
+    status.textContent = "";
+  });
+
+  return {
+    setAuthorized(allowed) {
+      authorized = allowed;
+      trigger.hidden = !authorized;
+      if (!authorized && dialog.open) dialog.close();
+    },
+  };
 })();
 
 (() => {
@@ -1891,6 +2175,7 @@ const galleryPublisher = (() => {
   function render() {
     const onProjectPage = pageRoute !== null;
     siteAdmin.textContent = ownerVerified ? "Yönetimden çık" : "GitHub ile yönet";
+    beneficiaryRecords.setAuthorized(galleryPublisher.enabled && ownerVerified);
     manage.hidden = !canManageProjects();
     for (const section of overview) section.hidden = onProjectPage;
     for (const [link, hash] of navigation) link.href = onProjectPage ? homeUrl(hash) : hash;
