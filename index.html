@@ -214,6 +214,105 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .project-disclosure dl { padding: 3px 0 7px; color: var(--body); font-size: 13px; line-height: 1.63; }
 .project-disclosure dt { margin-bottom: 3px; color: var(--ink); font-weight: 800; }
 .project-disclosure dd { margin-bottom: 12px; }
+.project-disclosure ol { margin: 0; padding-left: 20px; }
+.project-disclosure li + li { margin-top: 5px; }
+
+.project-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 13px 20px;
+}
+.editor-button, .editor-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 1px solid #b9d6ee;
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: var(--white);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.editor-button:hover { background: var(--blue-wash); }
+.editor-button:disabled { opacity: .65; cursor: wait; }
+.editor-primary { background: var(--blue-active); border-color: #a7cce8; color: var(--ink); }
+.editor-primary:hover { background: #bfddf4; }
+.editor-link { border-color: transparent; background: transparent; padding-inline: 8px; }
+.editor-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.editor-delete { color: #843c36; }
+.project-management {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 18px;
+  margin-bottom: 15px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--blue-wash);
+}
+.project-management h3 { font-size: 15px; font-weight: 800; }
+.project-management p { max-width: 70ch; margin-top: 5px; color: var(--body); font-size: 13px; line-height: 1.65; }
+.editor-toolbar, .project-card-actions { display: flex; flex-wrap: wrap; gap: 5px 8px; }
+.project-card-actions { border-top: 1px solid var(--line); margin: 1px 0 3px; }
+.project-status, .empty-projects { margin: 0 0 14px; color: var(--body); font-size: 13px; line-height: 1.55; }
+.empty-projects { padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); }
+
+.editor-dialog {
+  width: min(740px, calc(100% - 24px));
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 18px 55px #15344d26;
+}
+.editor-dialog::backdrop { background: #15344d60; }
+.editor-dialog form { display: flex; flex-direction: column; max-height: min(88dvh, 760px); }
+.editor-dialog-header, .editor-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  gap: 8px;
+  background: var(--blue-wash);
+}
+.editor-dialog-header { border-bottom: 1px solid var(--line); }
+.editor-dialog-header h3 { font: 640 26px/1.1 var(--serif); letter-spacing: -.025em; }
+.editor-dialog-actions { justify-content: flex-end; border-top: 1px solid var(--line); }
+.editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 13px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 17px 18px;
+}
+.editor-fields label { display: grid; gap: 5px; font-size: 13px; font-weight: 800; }
+.editor-fields small { color: var(--muted); font-size: 11px; font-weight: 650; }
+.editor-fields :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #acbfd0;
+  border-radius: 5px;
+  padding: 8px 9px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.editor-fields textarea { resize: vertical; }
+.editor-wide { grid-column: 1 / -1; }
+.project-form-status { padding: 8px 18px; color: #843c36; font-size: 13px; line-height: 1.5; }
 
 .programme { border-block: 1px solid var(--line); background: var(--blue-wash); }
 .quarter-navigation {
@@ -310,6 +409,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .project-grid, .quarter-months, .date-list { grid-template-columns: minmax(0, 1fr); }
   .project > p { min-height: 0; }
   .quarter-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .editor-fields { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -331,7 +431,8 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media print {
   @page { margin: 14mm; }
   :root { background: #fff; }
-  .masthead, .opening-actions, .field-photo, .quarter-navigation, .skip, .footer a, summary span { display: none !important; }
+  .masthead, .opening-actions, .field-photo, .quarter-navigation, .skip, .footer a, summary span,
+  #manage-projects, .project-management, .project-status, .project-card-actions, .editor-dialog { display: none !important; }
   .shell { width: 100%; }
   .opening, .section { padding-block: 14px; }
   .opening-grid { display: block; padding-bottom: 0; }
@@ -370,7 +471,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
           <div class="opening-copy">
             <p class="scope"><span aria-hidden="true"></span> Uşak Merkez ve iki pilot ilçe</p>
             <h1 id="page-title">2027 Sosyal<br>Politika Planı</h1>
-            <p class="intro">Sosyal desteği köylere ve mahallelere ulaştırmak, yaşlıları düzenli takip etmek ve kadınların işe geçişini desteklemek için altı proje önerisi.</p>
+            <p class="intro">Sosyal desteği köylere ve mahallelere ulaştırmak, yaşlıları düzenli takip etmek ve kadınların işe geçişini desteklemek için proje önerileri.</p>
             <div class="opening-actions">
               <a class="action action-primary" href="#projeler">Projeleri incele <span aria-hidden="true">↓</span></a>
               <a class="action action-secondary" href="#takvim">Faaliyet takvimine git</a>
@@ -379,7 +480,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
           <aside class="facts" aria-labelledby="facts-title">
             <h2 id="facts-title">Yılın çalışma hedefleri</h2>
             <dl>
-              <div><dt>Sosyal politika projesi</dt><dd>6</dd></div>
+              <div><dt>Sosyal politika projesi</dt><dd id="project-count">6</dd></div>
               <div><dt>Gezici saha günü</dt><dd>12</dd></div>
               <div><dt>Hedeflenen saha görüşmesi</dt><dd>150</dd></div>
             </dl>
@@ -396,90 +497,202 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     </section>
 
     <section class="section shell" id="projeler" aria-labelledby="projects-title">
-      <header class="section-heading">
-        <h2 id="projects-title">Proje önerileri</h2>
-        <p>Pilot ilçeler ocak ayında hizmetlere ulaşım süresi, başvuru yoğunluğu ve yerel kapasiteye göre belirlenecek.</p>
+      <header class="section-heading project-section-heading">
+        <div>
+          <h2 id="projects-title">Proje planları</h2>
+          <p>Pilot ilçeler ocak ayında hizmetlere ulaşım süresi, başvuru yoğunluğu ve yerel kapasiteye göre belirlenecek.</p>
+        </div>
+        <button type="button" class="editor-button" id="manage-projects" aria-controls="project-management" aria-expanded="false" hidden>Projeleri düzenle</button>
       </header>
-      <div class="project-grid">
-          <article class="project" aria-labelledby="gezici-title">
-            <h3 id="gezici-title">Gezici Sosyal Destek Masası</h3>
-            <p>Gezici ekip mahalle ve köylere gidip sosyal yardım, bakım ve iş başvurularında destek verecek.</p>
-            <p class="project-target"><strong>12 saha günü</strong> · En az 150 görüşme</p>
+      <div class="project-management" id="project-management" hidden>
+        <div>
+          <h3>Proje taslağı</h3>
+          <p>Değişiklikler bu tarayıcıda saklanır. Herkese açık siteyi güncellemek için yayın dosyasını indirip GitHub’daki <code>index.html</code> dosyasının yerine yükleyin.</p>
+        </div>
+        <div class="editor-toolbar">
+          <button type="button" class="editor-button editor-primary" id="add-project">Proje ekle</button>
+          <button type="button" class="editor-button" id="export-projects">Yayın dosyasını indir</button>
+          <button type="button" class="editor-link" id="reset-projects" hidden>Taslağı sil</button>
+        </div>
+      </div>
+      <p id="project-status" class="project-status" role="status" hidden></p>
+      <p id="empty-projects" class="empty-projects" hidden>Henüz proje eklenmedi.</p>
+      <div class="project-grid" id="project-list">
+          <article class="project" data-project-id="gezici-title" aria-labelledby="gezici-title">
+            <h3 id="gezici-title" data-project-field="title">Gezici Sosyal Destek Masası</h3>
+            <p data-project-field="summary">Gezici ekip mahalle ve köylerde sosyal yardım, bakım ve istihdam başvurusu alacak, başvuruların sonucunu takip edecek.</p>
+            <p class="project-target" data-project-field="target">12 saha günü · En az 150 görüşme</p>
             <details class="project-disclosure">
-              <summary>Proje ayrıntıları <span aria-hidden="true"></span></summary>
+              <summary>Proje planını incele <span aria-hidden="true"></span></summary>
               <dl>
-                <dt>Hedef kitle</dt><dd>Ulaşım veya dijital erişim güçlüğü nedeniyle sosyal hizmetlere başvurmakta zorlanan kişiler.</dd>
-                <dt>Uygulama</dt><dd>Ekip şubattan kasıma kadar sahada başvuru alacak, kişiyi ilgili kuruma yönlendirecek ve sonucu kendisine bildirecek. Kaç başvurunun 30 gün içinde sonuçlandığı izlenecek.</dd>
-                <dt>Görev alabilecek kurumlar</dt><dd>Belediyeler saha ekibini, Sosyal Yardımlaşma ve Dayanışma Vakıfları yardım başvurularını, Aile ve Sosyal Hizmetler İl Müdürlüğü bakım ve danışmanlık yönlendirmelerini üstlenebilir. Muhtarlar ziyaretleri duyurabilir.</dd>
+                <div><dt>Amaç</dt><dd data-project-field="purpose">Ulaşım ve dijital erişim güçlüğü nedeniyle sosyal hizmetlere başvuramayan kişilere yerinde destek sağlamak ve yönlendirmelerin sonuçsuz kalmasını önlemek.</dd></div>
+                <div><dt>Hedef kitle</dt><dd data-project-field="audience">Uşak Merkez ve iki pilot ilçede, özellikle köylerde yaşayan ve başvuruya erişmekte zorlanan kişiler.</dd></div>
+                <div><dt>Önerilen sorumlu kurum</dt><dd data-project-field="lead">Pilot belediyelerin sosyal destek birimleri</dd></div>
+                <div><dt>İş birliği yapabilecek kurumlar</dt><dd data-project-field="partners">Sosyal Yardımlaşma ve Dayanışma Vakıfları, Aile ve Sosyal Hizmetler İl Müdürlüğü, İŞKUR ve muhtarlar.</dd></div>
+                <div><dt>Uygulama adımları</dt><dd><ol data-project-steps><li>Ocak ayında muhtarlarla ihtiyaç görüşmeleri yapılarak ziyaret rotası ve kurumların başvuru sorumluları belirlenir.</li><li>Şubat–kasım arasında saha günleri düzenlenir. Ekip başvuruyu alır ve gerekli desteği sağlayacak kuruma yönlendirir.</li><li>Yönlendirmeden sonra 30 gün içinde kişiye bilgi verilir. Aralıkta bekleyen başvurular ilgili birimlerle gözden geçirilir.</li></ol></dd></div>
+                <div><dt>Beklenen çıktılar</dt><dd data-project-field="outputs">Ziyaret takvimi, kurumsal başvuru rehberi ve kişi bilgisi içermeyen aylık takip özeti.</dd></div>
+                <div><dt>Başarı ölçütleri</dt><dd data-project-field="metrics">12 saha günü ve en az 150 görüşme hedeflenir. Yönlendirmelerin 30 gün içinde sonuçlanma oranı, toplam ve sonuçlanan başvuru sayıları üzerinden izlenir.</dd></div>
               </dl>
             </details>
+            <div class="project-card-actions" hidden>
+              <button type="button" class="editor-link" data-action="edit">Düzenle</button>
+              <button type="button" class="editor-link editor-delete" data-action="remove">Kaldır</button>
+            </div>
           </article>
-          <article class="project" aria-labelledby="yasli-title">
-            <h3 id="yasli-title">Yaşlılara Düzenli Destek</h3>
-            <p>Yalnız yaşayan yaşlılarla düzenli görüşülecek. Gerektiğinde ev ziyareti ve ulaşım desteği sağlanacak.</p>
-            <p class="project-target"><strong>60 kişi</strong> · Düzenli takip</p>
+          <article class="project" data-project-id="yasli-title" aria-labelledby="yasli-title">
+            <h3 id="yasli-title" data-project-field="title">Yaşlılara Düzenli Destek</h3>
+            <p data-project-field="summary">Yalnız yaşayan yaşlılar için telefonla takip, gerektiğinde uzman ev ziyareti ve hizmetlere erişim desteği planlanır.</p>
+            <p class="project-target" data-project-field="target">60 kişi · Üç aylık ihtiyaç değerlendirmesi</p>
             <details class="project-disclosure">
-              <summary>Proje ayrıntıları <span aria-hidden="true"></span></summary>
+              <summary>Proje planını incele <span aria-hidden="true"></span></summary>
               <dl>
-                <dt>Hedef kitle</dt><dd>Yalnız yaşayan veya gündelik işlerde desteğe ihtiyaç duyan 65 yaş üstü kişiler ve bakım veren yakınları.</dd>
-                <dt>Uygulama</dt><dd>Düzenli telefon görüşmesi yapılır. İhtiyaca göre uzman ev ziyareti, erişilebilir ulaşım veya sağlık ve bakım hizmetlerine yönlendirme sağlanır. İhtiyaçlar üç ay sonra yeniden değerlendirilir.</dd>
-                <dt>Görev alabilecek kurumlar</dt><dd>Belediyeler ziyaret ve ulaşımı koordine edebilir. İl Sağlık Müdürlüğü ve aile sağlığı merkezleri sağlık hizmetlerine, Aile ve Sosyal Hizmetler İl Müdürlüğü bakım hizmetlerine yönlendirebilir. Muhtarlar başvuruları ekibe ulaştırabilir.</dd>
+                <div><dt>Amaç</dt><dd data-project-field="purpose">Yalnız yaşayan yaşlıların ulaşım, sosyal destek ve bakım ihtiyaçlarını erken fark etmek ve uygun hizmete erişmelerini kolaylaştırmak.</dd></div>
+                <div><dt>Hedef kitle</dt><dd data-project-field="audience">Pilot bölgelerde yalnız yaşayan veya gündelik işlerde desteğe ihtiyaç duyan 65 yaş üstü kişiler ve bakım veren yakınları.</dd></div>
+                <div><dt>Önerilen sorumlu kurum</dt><dd data-project-field="lead">Pilot belediyelerin sosyal destek birimleri</dd></div>
+                <div><dt>İş birliği yapabilecek kurumlar</dt><dd data-project-field="partners">Aile ve Sosyal Hizmetler İl Müdürlüğü, İl Sağlık Müdürlüğü, aile sağlığı merkezleri ve muhtarlar.</dd></div>
+                <div><dt>Uygulama adımları</dt><dd><ol data-project-steps><li>Şubat ayında başvurular açılır. Marttan itibaren ilk görüşmelerde her kişi için öncelikli ihtiyaçlar kaydedilir.</li><li>Her kişiyle uygun sıklıkta görüşülür. Gerektiğinde uzman ev ziyareti, erişilebilir ulaşım veya yetkili sağlık ve bakım hizmetine yönlendirme planlanır.</li><li>İlk kayıttan üç ay sonra ihtiyaçlar yeniden değerlendirilir. Açık kalan yönlendirmeler sorumlu birime iletilir.</li></ol></dd></div>
+                <div><dt>Beklenen çıktılar</dt><dd data-project-field="outputs">Bireysel takip planları ve ulaşım, bakım ve sosyal destek ihtiyaçlarının toplulaştırıldığı değerlendirme.</dd></div>
+                <div><dt>Başarı ölçütleri</dt><dd data-project-field="metrics">60 kişinin düzenli takibe alınması hedeflenir. Üç ay içinde yeniden değerlendirilen kişi sayısı ve karşılanan ihtiyaçlar izlenir.</dd></div>
               </dl>
             </details>
+            <div class="project-card-actions" hidden>
+              <button type="button" class="editor-link" data-action="edit">Düzenle</button>
+              <button type="button" class="editor-link editor-delete" data-action="remove">Kaldır</button>
+            </div>
           </article>
-          <article class="project" aria-labelledby="istihdam-title">
-            <h3 id="istihdam-title">Kadınlar İçin İşe Geçiş Programı</h3>
-            <p>Kadınlar, yerel iş olanaklarına göre eğitim alacak. İş görüşmesine hazırlık, ulaşım ve çocuk bakımı konusunda destek sunulacak.</p>
-            <p class="project-target"><strong>40 katılımcı</strong> · En az 15 işe yerleşme</p>
+          <article class="project" data-project-id="istihdam-title" aria-labelledby="istihdam-title">
+            <h3 id="istihdam-title" data-project-field="title">Kadınlar İçin İşe Geçiş Programı</h3>
+            <p data-project-field="summary">İş arayan kadınlara yerel açık pozisyonlara uygun eğitim, iş görüşmesi hazırlığı, ulaşım ve çocuk bakım desteği sunulur.</p>
+            <p class="project-target" data-project-field="target">40 katılımcı · En az 15 işe yerleşme</p>
             <details class="project-disclosure">
-              <summary>Proje ayrıntıları <span aria-hidden="true"></span></summary>
+              <summary>Proje planını incele <span aria-hidden="true"></span></summary>
               <dl>
-                <dt>Hedef kitle</dt><dd>İş arayan, bakım sorumluluğu nedeniyle çalışma hayatına ara veren veya ilk kez ücretli işe girecek kadınlar.</dd>
-                <dt>Uygulama</dt><dd>Eğitimler tekstil, geri dönüşüm ve hizmet sektörlerindeki açık pozisyonlara göre planlanır. Ulaşım ve çocuk bakım desteği sağlanır. İşe başlayanların durumu 90. günde takip edilir.</dd>
-                <dt>Görev alabilecek kurumlar</dt><dd>Uşak İŞKUR İl Müdürlüğü adayları yönlendirebilir, Halk Eğitimi Merkezleri eğitim verebilir, belediyeler katılımı destekleyebilir. Uşak Organize Sanayi Bölgesi, Uşak Ticaret ve Sanayi Odası ve yerel işverenler iş görüşmelerine katkı sunabilir.</dd>
+                <div><dt>Amaç</dt><dd data-project-field="purpose">Mesleki eğitim ile yerel iş ilanları arasındaki bağı kurmak ve bakım ile ulaşım sorumluluklarının işe girişte oluşturduğu engelleri azaltmak.</dd></div>
+                <div><dt>Hedef kitle</dt><dd data-project-field="audience">İş arayan, bakım sorumluluğu nedeniyle çalışma hayatına ara vermiş veya ilk kez ücretli işe girecek kadınlar.</dd></div>
+                <div><dt>Önerilen sorumlu kurum</dt><dd data-project-field="lead">Uşak İŞKUR İl Müdürlüğü</dd></div>
+                <div><dt>İş birliği yapabilecek kurumlar</dt><dd data-project-field="partners">Halk Eğitimi Merkezleri, belediyeler, Uşak Organize Sanayi Bölgesi, Uşak Ticaret ve Sanayi Odası ve yerel işverenler.</dd></div>
+                <div><dt>Uygulama adımları</dt><dd><ol data-project-steps><li>Şubat–mart döneminde işverenlerin açık pozisyonları ve beceri ihtiyaçları belirlenir, başvurular alınır.</li><li>Nisan–haziran döneminde mesleki eğitimler ve iş görüşmesi hazırlığı yürütülür. İhtiyaca göre ulaşım ve çocuk bakım desteği planlanır.</li><li>Temmuz ve ağustosta iş görüşmeleri düzenlenir. İşe başlayanlarla 90. günde takip görüşmesi yapılır.</li></ol></dd></div>
+                <div><dt>Beklenen çıktılar</dt><dd data-project-field="outputs">İşveren ihtiyaç listesi, tamamlanan eğitim kayıtları, iş görüşmeleri ve 90 günlük istihdam takip raporu.</dd></div>
+                <div><dt>Başarı ölçütleri</dt><dd data-project-field="metrics">40 katılımcı ve en az 15 işe yerleşme hedeflenir. Eğitim tamamlama, işe başlama ve 90. günde istihdamda kalma ayrı ayrı kaydedilir.</dd></div>
               </dl>
             </details>
+            <div class="project-card-actions" hidden>
+              <button type="button" class="editor-link" data-action="edit">Düzenle</button>
+              <button type="button" class="editor-link editor-delete" data-action="remove">Kaldır</button>
+            </div>
           </article>
-          <article class="project" aria-labelledby="erisim-title">
-            <h3 id="erisim-title">Erişilebilir Uşak</h3>
-            <p>Durakları, kaldırımları ve kamu binalarını kullananlarla birlikte erişim sorunları belirlenecek.</p>
-            <p class="project-target"><strong>20 nokta</strong> · En az 5 iyileştirme</p>
+          <article class="project" data-project-id="erisim-title" aria-labelledby="erisim-title">
+            <h3 id="erisim-title" data-project-field="title">Erişilebilir Uşak</h3>
+            <p data-project-field="summary">Duraklar, yaya yolları ve kamu binaları kullanıcılarla birlikte incelenecek, öncelikli erişim engelleri giderilecek.</p>
+            <p class="project-target" data-project-field="target">20 inceleme noktası · En az 5 iyileştirme</p>
             <details class="project-disclosure">
-              <summary>Proje ayrıntıları <span aria-hidden="true"></span></summary>
+              <summary>Proje planını incele <span aria-hidden="true"></span></summary>
               <dl>
-                <dt>Hedef kitle</dt><dd>Engelli bireyler, hareket kısıtlılığı yaşayan yaşlılar ve onlara eşlik eden yakınları.</dd>
-                <dt>Uygulama</dt><dd>Duraklar, kaldırımlar, yaya geçitleri, parklar ve kamu binaları incelenir. Kaldırım geçişi, yönlendirme veya durağa erişim gibi iyileştirmeler tamamlandıktan sonra kullanıcılarla yerinde kontrol edilir.</dd>
-                <dt>Görev alabilecek kurumlar</dt><dd>Belediyelerin fen işleri ve ulaşım birimleri inceleme ve uygulamayı yürütebilir. İl Özel İdaresi kendi sorumluluk alanlarında katkı verebilir. Engelli dernekleri ve Kent Konseyi kullanıcı görüşlerini çalışmaya taşıyabilir.</dd>
+                <div><dt>Amaç</dt><dd data-project-field="purpose">Engelli bireylerin ve hareket kısıtlılığı yaşayan kişilerin belediye hizmetlerine ve kamusal alanlara daha bağımsız ulaşabilmesini sağlamak.</dd></div>
+                <div><dt>Hedef kitle</dt><dd data-project-field="audience">Engelli bireyler, hareket kısıtlılığı yaşayan yaşlılar ve onlara eşlik eden kişiler.</dd></div>
+                <div><dt>Önerilen sorumlu kurum</dt><dd data-project-field="lead">Pilot belediyelerin fen işleri ve ulaşım birimleri</dd></div>
+                <div><dt>İş birliği yapabilecek kurumlar</dt><dd data-project-field="partners">İl Özel İdaresi, engelli dernekleri, Kent Konseyi ve ilgili kamu binası yöneticileri.</dd></div>
+                <div><dt>Uygulama adımları</dt><dd><ol data-project-steps><li>Nisan–mayıs döneminde kullanıcılarla saha yürüyüşü yapılarak durak, kaldırım, yaya geçidi, park ve bina girişlerinden 20 nokta belirlenir.</li><li>Her noktadaki engel, etkilenen kullanıcılar ve çözüm önerisi kayıt altına alınır. Teknik ekip uygulanabilir işleri takvime bağlar.</li><li>Ağustos–kasım arasında öncelikli düzenlemeler yapılır. Aralıkta kullanıcılarla yerinde kontrol gerçekleştirilir.</li></ol></dd></div>
+                <div><dt>Beklenen çıktılar</dt><dd data-project-field="outputs">İnceleme listesi, öncelikli iyileştirme planı ve yerinde doğrulama kayıtları.</dd></div>
+                <div><dt>Başarı ölçütleri</dt><dd data-project-field="metrics">20 noktanın belgelenmesi ve en az 5 iyileştirmenin tamamlanması hedeflenir. Her tamamlanan iş kullanıcılardan alınan geri bildirimle kontrol edilir.</dd></div>
               </dl>
             </details>
+            <div class="project-card-actions" hidden>
+              <button type="button" class="editor-link" data-action="edit">Düzenle</button>
+              <button type="button" class="editor-link editor-delete" data-action="remove">Kaldır</button>
+            </div>
           </article>
-          <article class="project" aria-labelledby="genclik-title">
-            <h3 id="genclik-title">Gençlerin Mahalle Projeleri</h3>
-            <p>Gençler mahallelerinde çözmek istedikleri bir sorunu seçip ekip kuracak. Seçilen fikirlere malzeme ve mentorluk desteği verilecek.</p>
-            <p class="project-target"><strong>50 genç</strong> · 5 mahalle projesi</p>
+          <article class="project" data-project-id="genclik-title" aria-labelledby="genclik-title">
+            <h3 id="genclik-title" data-project-field="title">Gençlerin Mahalle Projeleri</h3>
+            <p data-project-field="summary">Gençler kendi mahallelerindeki bir ihtiyaç için ekip kuracak; seçilen fikirlere mentorluk, mekân ve malzeme desteği verilecek.</p>
+            <p class="project-target" data-project-field="target">50 genç · 5 tamamlanan mahalle projesi</p>
             <details class="project-disclosure">
-              <summary>Proje ayrıntıları <span aria-hidden="true"></span></summary>
+              <summary>Proje planını incele <span aria-hidden="true"></span></summary>
               <dl>
-                <dt>Hedef kitle</dt><dd>15–24 yaş arası gençler. İlçe ve köylerdeki gençlere başvuru desteği verilir.</dd>
-                <dt>Uygulama</dt><dd>Ekipler akran desteği, erişilebilir spor veya ortak alanların kullanımı gibi konularda proje geliştirir. Seçilen ekiplere mentorluk, mekân ve malzeme desteği sağlanır.</dd>
-                <dt>Görev alabilecek kurumlar</dt><dd>Gençlik ve Spor İl Müdürlüğü ve belediyeler mekân ve saha desteği, İl Millî Eğitim Müdürlüğü okullara erişim, Uşak Üniversitesi öğrenci toplulukları ve akademik birimleri mentorluk sağlayabilir.</dd>
+                <div><dt>Amaç</dt><dd data-project-field="purpose">İlçe ve köylerdeki gençlerin yerel sorunları tanımlamasına, karar süreçlerine katılmasına ve uygulanabilir çözümler üretmesine alan açmak.</dd></div>
+                <div><dt>Hedef kitle</dt><dd data-project-field="audience">15–24 yaş arası gençler. İlçe ve köylerde yaşayan gençlere başvuru desteği verilir.</dd></div>
+                <div><dt>Önerilen sorumlu kurum</dt><dd data-project-field="lead">Gençlik ve Spor İl Müdürlüğü</dd></div>
+                <div><dt>İş birliği yapabilecek kurumlar</dt><dd data-project-field="partners">Pilot belediyeler, İl Millî Eğitim Müdürlüğü, Uşak Üniversitesi ve öğrenci toplulukları.</dd></div>
+                <div><dt>Uygulama adımları</dt><dd><ol data-project-steps><li>Mayısta çağrı açılır. Ekipler mahalle ihtiyacını, önerdikleri çalışmayı ve beklenen sonucu tarif eder.</li><li>Haziranda beş ekip seçilir. Temmuzda her ekiple görev dağılımı, uygulama takvimi ve mentorluk görüşmeleri planlanır.</li><li>Ağustos–kasım arasında saha çalışmalarına destek verilir. Aralıkta ekipler hazırladıkları çıktıları ve öğrendiklerini paylaşır.</li></ol></dd></div>
+                <div><dt>Beklenen çıktılar</dt><dd data-project-field="outputs">Beş ekip planı ve tamamlanan her çalışma için kısa bir sonuç özeti.</dd></div>
+                <div><dt>Başarı ölçütleri</dt><dd data-project-field="metrics">50 gencin katılması ve 5 mahalle projesinin tamamlanması hedeflenir. Katılım ve teslim edilen proje çıktıları takip edilir.</dd></div>
               </dl>
             </details>
+            <div class="project-card-actions" hidden>
+              <button type="button" class="editor-link" data-action="edit">Düzenle</button>
+              <button type="button" class="editor-link editor-delete" data-action="remove">Kaldır</button>
+            </div>
           </article>
-          <article class="project" aria-labelledby="yonlendirme-title">
-            <h3 id="yonlendirme-title">Kadınlar İçin Güvenli Yönlendirme Ağı</h3>
-            <p>Mahallelerde ilk başvuruyu karşılayan görevliler, şiddet riski altındaki kadınları güvenli biçimde yetkili kurumlara yönlendirmek için eğitim alacak.</p>
-            <p class="project-target"><strong>En az 20 görevli</strong> · Saha eğitimi</p>
+          <article class="project" data-project-id="yonlendirme-title" aria-labelledby="yonlendirme-title">
+            <h3 id="yonlendirme-title" data-project-field="title">Kadınlar İçin Güvenli Yönlendirme Ağı</h3>
+            <p data-project-field="summary">Saha görevlileri şiddet riski altındaki kadınları yetkili hizmetlere mahremiyeti koruyarak yönlendirmek için eğitim alacak.</p>
+            <p class="project-target" data-project-field="target">En az 20 görevli · Pilot başvuru noktalarında güncel yönlendirme bilgisi</p>
             <details class="project-disclosure">
-              <summary>Proje ayrıntıları <span aria-hidden="true"></span></summary>
+              <summary>Proje planını incele <span aria-hidden="true"></span></summary>
               <dl>
-                <dt>Hedef kitle</dt><dd>Şiddete maruz kalan veya şiddet riski altındaki kadınlar ve onlarla ilk temas kurabilecek saha çalışanları.</dd>
-                <dt>Uygulama</dt><dd>Güvenli iletişim, mahremiyet ve yetkili kurumlara yönlendirme eğitimi verilir. Başvuru noktalarında güncel iletişim bilgileri bulunur. Kişisel vaka bilgileri yetkili kurumların kanallarında tutulur.</dd>
-                <dt>Görev alabilecek kurumlar</dt><dd>Aile ve Sosyal Hizmetler İl Müdürlüğü ve ŞÖNİM eğitim ve yönlendirme usulünü belirleyebilir. Uşak Barosu hukuki destek yollarını açıklayabilir. Belediyeler, kaymakamlıklar ve muhtarlıklar ilk temas noktalarına katılabilir.</dd>
+                <div><dt>Amaç</dt><dd data-project-field="purpose">Şiddete maruz kalan veya risk altındaki kadınların ilk temas noktasından ŞÖNİM, hukuki destek ve diğer yetkili hizmetlere güvenli biçimde ulaşmasını kolaylaştırmak.</dd></div>
+                <div><dt>Hedef kitle</dt><dd data-project-field="audience">Şiddet riski altındaki kadınlar ve onlarla ilk temas kurabilecek sosyal destek personeli ile muhtarlar.</dd></div>
+                <div><dt>Önerilen sorumlu kurum</dt><dd data-project-field="lead">Uşak Aile ve Sosyal Hizmetler İl Müdürlüğü ve ŞÖNİM</dd></div>
+                <div><dt>İş birliği yapabilecek kurumlar</dt><dd data-project-field="partners">Uşak Barosu, pilot belediyeler, kaymakamlıklar ve muhtarlıklar.</dd></div>
+                <div><dt>Uygulama adımları</dt><dd><ol data-project-steps><li>Ocak–mart döneminde ŞÖNİM ile yetkili başvuru noktaları ve kurumlar arası yönlendirme sırası belirlenir.</li><li>Saha görevlilerine güvenli iletişim, mahremiyet ve yönlendirme eğitimi verilir. Pilot noktalara güncel başvuru bilgileri ulaştırılır.</li><li>Kasımda örnek vakalar üzerinden uygulama çalışması yapılır ve iletişim bilgileri güncellenir. Kişisel vaka kayıtları yetkili kurumlarda tutulur.</li></ol></dd></div>
+                <div><dt>Beklenen çıktılar</dt><dd data-project-field="outputs">Güncel yönlendirme rehberi, eğitim katılım kayıtları ve pilot noktalara yönelik uygulama değerlendirmesi.</dd></div>
+                <div><dt>Başarı ölçütleri</dt><dd data-project-field="metrics">En az 20 görevlinin eğitimi tamamlaması ve tüm pilot başvuru noktalarında güncel yönlendirme bilgisinin bulunması hedeflenir.</dd></div>
               </dl>
             </details>
+            <div class="project-card-actions" hidden>
+              <button type="button" class="editor-link" data-action="edit">Düzenle</button>
+              <button type="button" class="editor-link editor-delete" data-action="remove">Kaldır</button>
+            </div>
           </article>
       </div>
+      <template id="project-card-template">
+          <article class="project" data-project-id="">
+            <h3 data-project-field="title"></h3>
+            <p data-project-field="summary"></p>
+            <p class="project-target" data-project-field="target"></p>
+            <details class="project-disclosure">
+              <summary>Proje planını incele <span aria-hidden="true"></span></summary>
+              <dl>
+                <div><dt>Amaç</dt><dd data-project-field="purpose"></dd></div>
+                <div><dt>Hedef kitle</dt><dd data-project-field="audience"></dd></div>
+                <div><dt>Önerilen sorumlu kurum</dt><dd data-project-field="lead"></dd></div>
+                <div><dt>İş birliği yapabilecek kurumlar</dt><dd data-project-field="partners"></dd></div>
+                <div><dt>Uygulama adımları</dt><dd><ol data-project-steps></ol></dd></div>
+                <div><dt>Beklenen çıktılar</dt><dd data-project-field="outputs"></dd></div>
+                <div><dt>Başarı ölçütleri</dt><dd data-project-field="metrics"></dd></div>
+              </dl>
+            </details>
+            <div class="project-card-actions" hidden>
+              <button type="button" class="editor-link" data-action="edit">Düzenle</button>
+              <button type="button" class="editor-link editor-delete" data-action="remove">Kaldır</button>
+            </div>
+          </article>
+      </template>
+      <dialog id="project-dialog" class="editor-dialog" aria-labelledby="editor-title">
+        <form id="project-form">
+          <header class="editor-dialog-header">
+            <h3 id="editor-title">Proje ekle</h3>
+            <button type="button" class="editor-link" id="close-editor" aria-label="Formu kapat">Kapat</button>
+          </header>
+          <div class="editor-fields">
+            <label>Proje adı <input name="title" required maxlength="110"></label>
+            <label>Kart özeti <textarea name="summary" rows="2" required maxlength="270"></textarea></label>
+            <label>Kısa hedef <input name="target" maxlength="145" placeholder="Örn. 12 saha günü · En az 150 görüşme"></label>
+            <label>Amaç <textarea name="purpose" rows="2" required maxlength="700"></textarea></label>
+            <label>Hedef kitle <textarea name="audience" rows="2" required maxlength="500"></textarea></label>
+            <label>Önerilen sorumlu kurum <input name="lead" maxlength="190"></label>
+            <label>İş birliği yapabilecek kurumlar <textarea name="partners" rows="2" maxlength="800"></textarea></label>
+            <label class="editor-wide">Uygulama adımları <small>Her adımı yeni bir satıra yazın. Dilerseniz ay veya dönem ekleyin.</small><textarea name="steps" rows="4" maxlength="2400"></textarea></label>
+            <label>Beklenen çıktılar <textarea name="outputs" rows="2" maxlength="700"></textarea></label>
+            <label>Başarı ölçütleri <textarea name="metrics" rows="2" maxlength="800"></textarea></label>
+          </div>
+          <p id="project-form-status" class="project-form-status" role="alert" hidden></p>
+          <footer class="editor-dialog-actions">
+            <button type="button" class="editor-button" id="cancel-editor">Vazgeç</button>
+            <button type="submit" class="editor-button editor-primary">Taslağa kaydet</button>
+          </footer>
+        </form>
+      </dialog>
     </section>
 
     <section class="section programme" id="takvim" aria-labelledby="calendar-title">
@@ -613,6 +826,308 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     </div>
   </footer>
 <script>
+(() => {
+  const editor = document.querySelector("#project-dialog");
+  if (typeof editor?.showModal !== "function") return;
+
+  const publication = document.documentElement.cloneNode(true);
+  const fields = ["title", "summary", "target", "purpose", "audience", "lead", "partners", "outputs", "metrics"];
+  const requiredFields = ["title", "summary", "purpose", "audience"];
+  const draftKey = "usak-2027-social-policies.project-draft.v1";
+  const list = document.querySelector("#project-list");
+  const template = document.querySelector("#project-card-template");
+  const manage = document.querySelector("#manage-projects");
+  const toolbar = document.querySelector("#project-management");
+  const add = document.querySelector("#add-project");
+  const publish = document.querySelector("#export-projects");
+  const discard = document.querySelector("#reset-projects");
+  const status = document.querySelector("#project-status");
+  const form = document.querySelector("#project-form");
+  const formStatus = document.querySelector("#project-form-status");
+  const editorTitle = document.querySelector("#editor-title");
+
+  const published = Array.from(list.querySelectorAll("[data-project-id]"), (card) => ({
+    id: card.dataset.projectId,
+    ...Object.fromEntries(fields.map((key) => [key, card.querySelector(`[data-project-field="${key}"]`).textContent])),
+    steps: Array.from(card.querySelectorAll("[data-project-steps] li"), (step) => step.textContent),
+  }));
+  const publishedSignature = JSON.stringify(published);
+  let managing = false;
+  let draft = null;
+  let knownStorage = null;
+  let storageAvailable = true;
+  let editingId = null;
+
+  function isProject(project) {
+    return project &&
+      typeof project.id === "string" && /^[a-z0-9-]+$/.test(project.id) &&
+      fields.every((key) => typeof project[key] === "string") &&
+      requiredFields.every((key) => project[key].trim()) &&
+      Array.isArray(project.steps) && project.steps.every((step) => typeof step === "string");
+  }
+
+  function loadDraft() {
+    if (!storageAvailable) return;
+
+    try {
+      knownStorage = localStorage.getItem(draftKey);
+      const saved = JSON.parse(knownStorage);
+      const matchesPublic = JSON.stringify(saved?.projects) === publishedSignature;
+      const validProjects = Array.isArray(saved?.projects) && saved.projects.every(isProject);
+      draft = validProjects && !matchesPublic &&
+        typeof saved.baseline === "string" &&
+        new Set(saved.projects.map((project) => project.id)).size === saved.projects.length
+        ? saved
+        : null;
+    } catch {
+      storageAvailable = false;
+    }
+  }
+
+  function storeDraft(next) {
+    if (storageAvailable) {
+      try {
+        if (localStorage.getItem(draftKey) !== knownStorage) return "conflict";
+        if (next) {
+          knownStorage = JSON.stringify(next);
+          localStorage.setItem(draftKey, knownStorage);
+        } else {
+          localStorage.removeItem(draftKey);
+          knownStorage = null;
+        }
+      } catch {
+        storageAvailable = false;
+      }
+    }
+    draft = next;
+    return storageAvailable ? "saved" : "session";
+  }
+
+  function projectsInEditor() {
+    return draft?.projects ?? published;
+  }
+
+  function showMessage(element, message) {
+    element.hidden = !message;
+    element.textContent = message;
+  }
+
+  function paintProjects(root, projects, editable = false) {
+    const targetList = root.querySelector("#project-list");
+    const cards = projects.map((project) => {
+      const card = template.content.firstElementChild.cloneNode(true);
+      card.dataset.projectId = project.id;
+      card.setAttribute("aria-labelledby", project.id);
+      card.querySelector("h3").id = project.id;
+
+      for (const key of fields) {
+        const field = card.querySelector(`[data-project-field="${key}"]`);
+        field.textContent = project[key];
+        (field.closest("dd")?.parentElement ?? field).hidden = !project[key];
+      }
+
+      const steps = card.querySelector("[data-project-steps]");
+      steps.closest("dd").parentElement.hidden = project.steps.length === 0;
+      steps.replaceChildren(...project.steps.map((step) => {
+        const item = document.createElement("li");
+        item.textContent = step;
+        return item;
+      }));
+
+      card.querySelector(".project-card-actions").hidden = !editable;
+      card.querySelector('[data-action="edit"]').setAttribute("aria-label", `${project.title} projesini düzenle`);
+      card.querySelector('[data-action="remove"]').setAttribute("aria-label", `${project.title} projesini kaldır`);
+      return card;
+    });
+
+    targetList.replaceChildren(...cards);
+    root.querySelector("#project-count").textContent = String(projects.length);
+    root.querySelector("#empty-projects").hidden = projects.length > 0;
+  }
+
+  function render() {
+    paintProjects(document, managing ? projectsInEditor() : published, managing);
+    discard.hidden = !draft;
+    toolbar.hidden = !managing;
+    manage.setAttribute("aria-expanded", String(managing));
+    manage.textContent = managing ? "Düzenlemeyi kapat" : draft ? "Proje taslağını aç" : "Projeleri düzenle";
+  }
+
+  function focusEdit(projectId) {
+    const card = Array.from(list.children).find((item) => item.dataset.projectId === projectId);
+    (card?.querySelector('[data-action="edit"]') ?? add).focus();
+  }
+
+  function openEditor(project) {
+    form.reset();
+    editingId = project?.id ?? null;
+    editorTitle.textContent = project ? "Projeyi düzenle" : "Proje ekle";
+    for (const key of fields) form.elements.namedItem(key).value = project?.[key] ?? "";
+    form.elements.namedItem("steps").value = project?.steps.join("\n") ?? "";
+    showMessage(formStatus, "");
+    editor.showModal();
+    form.elements.namedItem("title").focus();
+  }
+
+  function persistProjects(projects, message) {
+    const next = JSON.stringify(projects) === publishedSignature
+      ? null
+      : { baseline: draft?.baseline ?? publishedSignature, projects };
+    const result = storeDraft(next);
+    if (result === "conflict") return false;
+
+    render();
+    showMessage(status, result === "session"
+      ? `${message} Tarayıcı kalıcı kayda izin vermedi. Taslağı korumak için bu sekmeden yayın dosyasını indirin.`
+      : message);
+    return true;
+  }
+
+  manage.addEventListener("click", () => {
+    managing = !managing;
+    if (managing) loadDraft();
+    render();
+    const olderDraft = managing && draft && draft.baseline !== publishedSignature;
+    showMessage(status, olderDraft ? "Bu taslak, sitenin önceki sürümünden kalmış. Yayın dosyası hazırlamadan önce değişiklikleri kontrol edin." : "");
+    if (managing) add.focus();
+  });
+
+  add.addEventListener("click", () => openEditor());
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!managing || !button) return;
+
+    const projects = projectsInEditor();
+    const id = button.closest("[data-project-id]").dataset.projectId;
+    const project = projects.find((item) => item.id === id);
+    if (!project) return;
+
+    if (button.dataset.action === "edit") {
+      openEditor(project);
+    } else if (window.confirm(`“${project.title}” taslaktan kaldırılsın mı?`)) {
+      if (persistProjects(projects.filter((item) => item.id !== id), "Proje taslaktan kaldırıldı.")) {
+        add.focus();
+      } else {
+        showMessage(status, "Taslak başka bir sekmede değişti. Düzenlemeyi kapatıp yeniden açın.");
+      }
+    }
+  });
+
+  for (const id of ["close-editor", "cancel-editor"]) {
+    document.getElementById(id).addEventListener("click", () => editor.close());
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const values = new FormData(form);
+    const project = {
+      id: editingId ?? `proje-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      ...Object.fromEntries(fields.map((key) => [key, String(values.get(key)).trim()])),
+      steps: String(values.get("steps")).split(/\r?\n/).map((step) => step.trim()).filter(Boolean),
+    };
+
+    const missing = requiredFields.find((key) => !project[key]);
+    if (missing) {
+      showMessage(formStatus, "Proje adı, kart özeti, amaç ve hedef kitle alanlarını doldurun.");
+      form.elements.namedItem(missing).focus();
+      return;
+    }
+
+    const projects = projectsInEditor();
+    const next = editingId ? projects.map((item) => item.id === editingId ? project : item) : [...projects, project];
+    if (!persistProjects(next, editingId ? "Proje taslakta güncellendi." : "Proje taslağa eklendi.")) {
+      showMessage(formStatus, "Taslak başka bir sekmede değişti. Girdiklerinizi kopyalayıp düzenlemeyi yeniden açın.");
+      return;
+    }
+
+    editor.close();
+    focusEdit(project.id);
+  });
+
+  discard.addEventListener("click", () => {
+    if (!window.confirm("Bu tarayıcıdaki proje taslağı silinsin ve yayımlanan sürüme dönülsün mü?")) return;
+    const result = storeDraft(null);
+    if (result === "conflict") {
+      showMessage(status, "Taslak başka bir sekmede değişti. Düzenlemeyi kapatıp yeniden açın.");
+      return;
+    }
+    render();
+    showMessage(status, result === "session" ? "Bu oturumdaki taslak kaldırıldı." : "Taslak silindi. Yayımlanan projeler gösteriliyor.");
+    add.focus();
+  });
+
+  async function resource(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error("Site dosyası okunamadı.");
+    return response;
+  }
+
+  async function dataUrl(path) {
+    const blob = await (await resource(path)).blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function inlineAssets(page) {
+    const stylesheet = page.querySelector('link[rel="stylesheet"]');
+    if (!stylesheet) return;
+
+    const cssUrl = new URL(stylesheet.getAttribute("href"), document.baseURI);
+    let css = await (await resource(cssUrl)).text();
+    const fontPaths = Array.from(new Set(Array.from(css.matchAll(/url\("(assets\/[^"]+)"\)/g), (match) => match[1])));
+    const fonts = await Promise.all(fontPaths.map((path) => dataUrl(new URL(path, cssUrl))));
+    fontPaths.forEach((path, index) => { css = css.replaceAll(`url("${path}")`, `url("${fonts[index]}")`); });
+
+    const style = document.createElement("style");
+    style.textContent = css;
+    stylesheet.replaceWith(style);
+
+    const images = Array.from(page.querySelectorAll('img[src^="assets/"]'));
+    const scripts = Array.from(page.querySelectorAll("script[src]"));
+    const [imageSources, scriptSources, licenses] = await Promise.all([
+      Promise.all(images.map((image) => dataUrl(new URL(image.getAttribute("src"), document.baseURI)))),
+      Promise.all(scripts.map(async (script) => (await resource(new URL(script.getAttribute("src"), document.baseURI))).text())),
+      Promise.all(["manrope-OFL.txt", "source-serif-OFL.txt"].map(async (file) => (await resource(new URL(`assets/${file}`, cssUrl))).text())),
+    ]);
+
+    images.forEach((image, index) => { image.src = imageSources[index]; });
+    const body = page.querySelector("body");
+    // Keep both modules in the same parsed element when the standalone page takes its snapshot.
+    const inline = document.createElement("script");
+    inline.textContent = scriptSources.join("\n").replace(/<\/script/gi, "<\\/script");
+    scripts.forEach((script) => script.remove());
+    body.append(inline);
+    body.append(document.createComment(`Font licenses\n${licenses.join("\n\n").replaceAll("-->", "-- >")}`));
+  }
+
+  publish.addEventListener("click", async () => {
+    publish.disabled = true;
+    try {
+      const page = publication.cloneNode(true);
+      paintProjects(page, projectsInEditor());
+      await inlineAssets(page);
+      const download = document.createElement("a");
+      download.download = "index.html";
+      download.href = URL.createObjectURL(new Blob([`<!doctype html>\n${page.outerHTML}`], { type: "text/html;charset=utf-8" }));
+      download.click();
+      setTimeout(() => URL.revokeObjectURL(download.href), 1000);
+      showMessage(status, "index.html hazır. Herkese açık siteyi güncellemek için dosyayı GitHub’daki mevcut index.html ile değiştirin.");
+    } catch {
+      showMessage(status, "Yayın dosyası oluşturulamadı. Sayfayı açık tutup yeniden deneyin.");
+    } finally {
+      publish.disabled = false;
+    }
+  });
+
+  loadDraft();
+  manage.hidden = false;
+  render();
+})();
+
 const periodControl = document.querySelector("#quarter-navigation");
 const periodButtons = Array.from(periodControl.querySelectorAll("button"));
 const periodPanels = periodButtons.map((button) => document.getElementById(button.getAttribute("aria-controls")));
@@ -679,8 +1194,6 @@ window.addEventListener("afterprint", () => {
   collapsedBeforePrint = [];
 });
 </script>
-</body>
-</html>
 
 <!-- Font licenses
 Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
@@ -873,3 +1386,5 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
+</body>
+</html>
