@@ -186,6 +186,7 @@ h1 {
 .project h3 { min-height: 2.24em; color: var(--ink); font-size: clamp(22px, 2.25vw, 29px); line-height: 1.12; letter-spacing: -.027em; }
 .project > p { min-height: 4.7em; margin-top: 8px; color: var(--body); font-size: 13px; line-height: 1.57; }
 .project p.project-target { min-height: 0; margin-top: 12px; color: var(--blue); font-size: 12px; font-weight: 650; }
+.project p.project-photo-note { min-height: 0; color: var(--muted); font-size: 12px; }
 .project-disclosure { margin-top: 12px; border-top: 1px solid var(--line); }
 .project-page-link {
   display: flex;
@@ -201,6 +202,7 @@ h1 {
 }
 .project-page-link:hover, .project-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media screen {
+  .project[data-filtered] { display: none; }
   .project-page-link:not([hidden]) + .project-disclosure { display: none; }
 }
 summary {
@@ -329,6 +331,35 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .project-card-actions { border-top: 1px solid var(--line); margin: 1px 0 3px; }
 .project-status, .empty-projects { margin: 0 0 14px; color: var(--body); font-size: 13px; line-height: 1.55; }
 .empty-projects { padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); }
+.project-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 7px 20px;
+  margin-bottom: 16px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--blue-wash);
+}
+.project-query { flex: 1 1 270px; max-width: 540px; min-width: 0; }
+.project-query label { display: block; margin-bottom: 4px; color: var(--ink); font-size: 13px; font-weight: 800; }
+.project-query input {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid #a9bfd0;
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+.project-query input::placeholder { color: var(--muted); }
+.project-photo-filter { display: flex; align-items: center; gap: 8px; min-height: 42px; color: var(--ink); font-size: 13px; font-weight: 750; cursor: pointer; }
+.project-photo-filter input { width: 17px; height: 17px; margin: 0; accent-color: var(--blue); }
+.project-filter-result { color: var(--body); font-size: 13px; line-height: 1.55; }
+.project-filter-result:not(:empty) { margin-bottom: 12px; }
 
 .editor-dialog {
   width: min(740px, calc(100% - 24px));
@@ -518,7 +549,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .masthead, .opening-actions, .field-photo, .quarter-navigation, .skip, .footer a, summary span,
   #manage-projects, .project-management, .project-status, .project-card-actions, .editor-dialog,
   .project-page-link, .project-back, #edit-project-page, #edit-project-photos, #publish-project-photos,
-  .gallery-public-link { display: none !important; }
+  .gallery-public-link, .project-filters, .project-filter-result { display: none !important; }
   .shell { width: 100%; }
   .opening, .section { padding-block: 14px; }
   .opening-grid { display: block; padding-bottom: 0; }
@@ -615,6 +646,15 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
         </div>
       </div>
       <p id="project-status" class="project-status" role="status" hidden></p>
+      <form class="project-filters" id="project-filters" role="search" aria-label="Proje planlarında ara" hidden>
+        <div class="project-query">
+          <label for="project-search">Proje ara</label>
+          <input type="search" id="project-search" placeholder="Proje adı, hedef kitle veya kurum" autocomplete="off" aria-controls="project-list">
+        </div>
+        <label class="project-photo-filter"><input type="checkbox" id="project-photo-filter" aria-controls="project-list"> Fotoğraflı projeler</label>
+        <button type="button" class="editor-link" id="clear-project-filters" hidden>Filtreleri temizle</button>
+      </form>
+      <p class="project-filter-result" id="project-filter-result" role="status" aria-atomic="true"></p>
       <p id="empty-projects" class="empty-projects" hidden>Henüz proje eklenmedi.</p>
       <div class="project-grid" id="project-list">
           <article class="project" data-project-id="gezici-title" aria-labelledby="gezici-title">
@@ -750,6 +790,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
             <h3 data-project-field="title"></h3>
             <p data-project-field="summary"></p>
             <p class="project-target" data-project-field="target"></p>
+            <p class="project-photo-note" hidden></p>
             <a class="project-page-link" hidden>Proje sayfasını aç <span aria-hidden="true">→</span></a>
             <details class="project-disclosure">
               <summary>Proje planını incele <span aria-hidden="true"></span></summary>
@@ -1291,6 +1332,11 @@ const galleryPublisher = (() => {
   const photoTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
   const list = document.querySelector("#project-list");
   const template = document.querySelector("#project-card-template");
+  const filters = document.querySelector("#project-filters");
+  const search = document.querySelector("#project-search");
+  const photoFilter = document.querySelector("#project-photo-filter");
+  const clearFilters = document.querySelector("#clear-project-filters");
+  const filterResult = document.querySelector("#project-filter-result");
   const siteAdmin = document.querySelector("#site-admin");
   const adminStatus = document.querySelector("#admin-status");
   const manage = document.querySelector("#manage-projects");
@@ -1679,6 +1725,11 @@ const galleryPublisher = (() => {
     card.dataset.projectId = project.id;
     card.setAttribute("aria-labelledby", project.id);
     card.querySelector("h3").id = project.id;
+    const photoCount = project.photos?.length ?? 0;
+    card.dataset.photoCount = String(photoCount);
+    const photoNote = card.querySelector(".project-photo-note");
+    photoNote.hidden = photoCount === 0;
+    photoNote.textContent = photoCount ? `${photoCount} faaliyet fotoğrafı` : "";
 
     for (const key of fields) {
       const field = card.querySelector(`[data-project-field="${key}"]`);
@@ -1715,6 +1766,39 @@ const galleryPublisher = (() => {
     root.querySelector("#project-count").textContent = String(projects.length);
     root.querySelector("#empty-projects").hidden = projects.length > 0;
   }
+
+  function normalizeSearch(text) {
+    return text.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ı", "i")
+      .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  function filterProjects() {
+    const terms = normalizeSearch(search.value).split(" ").filter(Boolean);
+    const hasFilters = terms.length > 0 || photoFilter.checked;
+    let matches = 0;
+    for (const card of list.children) {
+      const content = terms.length ? normalizeSearch(Array.from(card.querySelectorAll("[data-project-field]"),
+        (field) => field.textContent).join(" ")) : "";
+      const visible = terms.every((term) => content.includes(term)) &&
+        (!photoFilter.checked || Number(card.dataset.photoCount) > 0);
+      card.toggleAttribute("data-filtered", !visible);
+      if (visible) matches += 1;
+    }
+
+    filters.hidden = list.children.length === 0;
+    clearFilters.hidden = !hasFilters;
+    filterResult.textContent = hasFilters && list.children.length
+      ? (matches ? `${matches} proje bulundu.` : "Filtrelere uyan proje bulunamadı.")
+      : "";
+  }
+
+  filters.addEventListener("input", filterProjects);
+  filters.addEventListener("submit", (event) => event.preventDefault());
+  clearFilters.addEventListener("click", () => {
+    filters.reset();
+    filterProjects();
+    search.focus();
+  });
 
   function renderProjectPage() {
     const project = (draftRoute ? projectsInEditor() : published).find((item) => projectSlug(item) === pageRoute);
@@ -1757,6 +1841,7 @@ const galleryPublisher = (() => {
 
     document.title = homeTitle;
     paintProjects(document, managing ? projectsInEditor() : published, { interactive: true, editable: managing });
+    filterProjects();
     discard.hidden = !draft;
     toolbar.hidden = !managing;
     manage.setAttribute("aria-expanded", String(managing));
@@ -1792,6 +1877,10 @@ const galleryPublisher = (() => {
       return;
     }
     const card = Array.from(list.children).find((item) => item.dataset.projectId === projectId);
+    if (card?.hasAttribute("data-filtered")) {
+      filters.reset();
+      filterProjects();
+    }
     (card?.querySelector('[data-action="edit"]') ?? add).focus();
   }
 
