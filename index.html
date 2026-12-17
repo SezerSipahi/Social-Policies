@@ -284,6 +284,20 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .project-gallery-grid figure { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
 .project-gallery-grid img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--blue-wash); }
 .project-gallery-grid figcaption { padding: 10px 13px; color: var(--body); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.project-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: clamp(32px, 5vw, 60px);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--blue-wash);
+}
+.project-feedback h2 { color: var(--ink); font: 640 clamp(22px, 3vw, 30px)/1.15 var(--serif); }
+.project-feedback p { max-width: 60ch; margin-top: 5px; color: var(--body); font-size: 13px; line-height: 1.55; }
 
 .project-section-heading {
   display: flex;
@@ -425,6 +439,22 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .gallery-publish-fields strong, .gallery-publish-fields label { color: var(--ink); }
 
 .programme { border-block: 1px solid var(--line); background: var(--blue-wash); }
+.calendar-subscription {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 24px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+  scroll-margin-top: 16px;
+}
+.calendar-subscription h3 { color: var(--ink); font-weight: 800; }
+.calendar-subscription p { max-width: 58ch; margin-top: 4px; color: var(--body); font-size: 13px; line-height: 1.65; }
+.calendar-subscription-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; }
 .quarter-navigation {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -483,7 +513,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   font-weight: 650;
   line-height: 1.43;
 }
-.date-list time, .date-label { color: var(--blue); font-weight: 800; }
+.date-list time { color: var(--blue); font-weight: 800; }
 .date-disclosure { margin-top: 8px; }
 .date-disclosure summary { justify-content: flex-start; width: fit-content; }
 
@@ -549,7 +579,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .masthead, .opening-actions, .field-photo, .quarter-navigation, .skip, .footer a, summary span,
   #manage-projects, .project-management, .project-status, .project-card-actions, .editor-dialog,
   .project-page-link, .project-back, #edit-project-page, #edit-project-photos, #publish-project-photos,
-  .gallery-public-link, .project-filters, .project-filter-result { display: none !important; }
+  .gallery-public-link, .project-filters, .project-filter-result, .calendar-subscription, .project-feedback { display: none !important; }
   .shell { width: 100%; }
   .opening, .section { padding-block: 14px; }
   .opening-grid { display: block; padding-bottom: 0; }
@@ -605,6 +635,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
             <div class="opening-actions">
               <a class="action action-primary" href="#projeler">Projeleri incele <span aria-hidden="true">↓</span></a>
               <a class="action action-secondary" href="#takvim">Faaliyet takvimine git</a>
+              <a class="action action-secondary" href="#takvime-ekle">Takvime ekle</a>
             </div>
           </div>
           <aside class="facts" aria-labelledby="facts-title">
@@ -818,6 +849,17 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
           <h2 id="calendar-title">2027 faaliyet takvimi</h2>
           <p>Ocaktaki hazırlıktan yıl sonu değerlendirmesine kadar ay ay yapılacaklar.</p>
         </header>
+        <aside class="calendar-subscription" id="takvime-ekle" aria-labelledby="calendar-subscription-title">
+          <div>
+            <h3 id="calendar-subscription-title">Takviminize ekleyin</h3>
+            <p>Önemli günleri ve ay başı faaliyet hatırlatmalarını takviminizde görün. Bir kez abone olduğunuzda takvim uygulamanız güncellemeleri alır.</p>
+          </div>
+          <div class="calendar-subscription-actions">
+            <a class="action action-primary" href="webcal://sezersipahi.github.io/Social-Policies/takvim-2027.ics">Takvime abone ol</a>
+            <a class="action action-secondary" href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fsezersipahi.github.io%2FSocial-Policies%2Ftakvim-2027.ics" target="_blank" rel="noopener">Google Takvim</a>
+            <a class="action action-secondary" href="https://sezersipahi.github.io/Social-Policies/takvim-2027.ics" download="Usak-2027-Takvim.ics">Takvim dosyasını indir</a>
+          </div>
+        </aside>
         <div class="quarter-navigation" id="quarter-navigation" aria-label="Faaliyet dönemi" hidden>
             <button type="button" id="sec-ocak-mart" aria-controls="ocak-mart">Ocak–Mart</button>
             <button type="button" id="sec-nisan-haziran" aria-controls="nisan-haziran">Nisan–Haziran</button>
@@ -908,9 +950,9 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
       <ul class="date-list">
         <li><time datetime="2027-02-20">20 Şubat</time><span>Dünya Sosyal Adalet Günü</span></li>
           <li><time datetime="2027-03-08">8 Mart</time><span>Dünya Kadınlar Günü</span></li>
-          <li><span class="date-label">18–24 Mart</span><span>Yaşlılara Saygı Haftası</span></li>
+          <li><time datetime="2027-03-18" data-through="2027-03-24">18–24 Mart</time><span>Yaşlılara Saygı Haftası</span></li>
           <li><time datetime="2027-04-23">23 Nisan</time><span>Ulusal Egemenlik ve Çocuk Bayramı</span></li>
-          <li><span class="date-label">10–16 Mayıs</span><span>Engelliler Haftası</span></li>
+          <li><time datetime="2027-05-10" data-through="2027-05-16">10–16 Mayıs</time><span>Engelliler Haftası</span></li>
           <li><time datetime="2027-05-19">19 Mayıs</time><span>Atatürk’ü Anma, Gençlik ve Spor Bayramı</span></li>
           <li><time datetime="2027-08-12">12 Ağustos</time><span>Uluslararası Gençlik Günü</span></li>
           <li><time datetime="2027-09-01">1 Eylül</time><span>Uşak’ın kurtuluş yıl dönümü</span></li>
@@ -971,6 +1013,13 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
         <p id="gallery-publish-status" class="project-status" role="status" hidden></p>
         <a id="gallery-public-link" class="gallery-public-link" target="_blank" rel="noopener" hidden>Yayındaki projeyi aç <span aria-hidden="true">↗</span></a>
         <div class="project-gallery-grid" id="project-gallery-photos"></div>
+      </section>
+      <section class="shell project-feedback" id="project-feedback" aria-labelledby="project-feedback-title" hidden>
+        <div>
+          <h2 id="project-feedback-title">Proje geri bildirimi</h2>
+          <p id="project-feedback-info">Önerilerinizi GitHub üzerinden paylaşabilirsiniz. Gönderiler herkese açık görünür.</p>
+        </div>
+        <a class="action action-primary" id="project-feedback-link" target="_blank" rel="noopener" aria-describedby="project-feedback-info">Geri bildirim ver <span aria-hidden="true">↗</span></a>
       </section>
     </section>
 
@@ -1358,6 +1407,8 @@ const galleryPublisher = (() => {
   const pageBack = projectPage.querySelector(".project-back");
   const pageEdit = document.querySelector("#edit-project-page");
   const gallery = document.querySelector("#project-gallery");
+  const feedbackSection = document.querySelector("#project-feedback");
+  const feedbackLink = document.querySelector("#project-feedback-link");
   const galleryEdit = document.querySelector("#edit-project-photos");
   const galleryPublish = document.querySelector("#publish-project-photos");
   const galleryStatus = document.querySelector("#gallery-publish-status");
@@ -1818,6 +1869,17 @@ const galleryPublisher = (() => {
     const body = projectPage.querySelector("#project-page-body");
     body.hidden = !project;
     renderGallery(project);
+    feedbackSection.hidden = !project || draftRoute;
+    if (!feedbackSection.hidden) {
+      const feedback = new URL("https://github.com/SezerSipahi/Social-Policies/issues/new");
+      const publicPage = new URL(projectUrl(projectSlug(project)), "https://sezersipahi.github.io/Social-Policies/");
+      feedback.search = new URLSearchParams({
+        template: "proje-geri-bildirim.md",
+        title: `Proje geri bildirimi · ${project.title}`,
+        body: `## Proje\n${project.title}\n\n${publicPage.href}\n\n## Görüş ve öneri\n`,
+      });
+      feedbackLink.href = feedback;
+    }
     if (!project) return;
 
     const groups = Array.from(fillCard(project).querySelectorAll(".project-disclosure dl > div:not([hidden])"));

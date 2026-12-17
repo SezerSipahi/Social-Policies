@@ -1,0 +1,378 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Usak 2027//Sosyal Politika Takvimi//TR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Uşak 2027 Sosyal Politika Takvimi
+BEGIN:VEVENT
+UID:2027-plan-ocak@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Ocak faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• İki pilot ilçeyi seç ve kuruml
+ ar arası görev dağılımını belirle.\n• Muhtar görüşmeleriyle ih
+ tiyaçları ve gezici masanın saha duraklarını belirle.\n• Başvuru t
+ akibi ve güvenli yönlendirme usulünü hazırla.
+URL:https://sezersipahi.github.io/Social-Policies/#ocak
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-subat@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Şubat faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• 20 Şubat Dünya Sosyal Adalet G
+ ünü haftasında gezici masayı başlat.\n• Yaşlı destek programı i
+ çin başvuru al.\n• İŞKUR ve yerel işverenlerle açık pozisyonları
+  ve eğitim alanlarını belirle.
+URL:https://sezersipahi.github.io/Social-Policies/#subat
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-sosyal-adalet-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:Dünya Sosyal Adalet Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-mart@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Mart faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• 8 Mart haftasında kadın istihda
+ m programına başvuruları al ve eğitim grubunu oluştur.\n• 18–24 M
+ art Yaşlılara Saygı Haftası’nda ilk ihtiyaç görüşmelerini ve ev 
+ ziyaretlerini başlat.\n• İlk güvenli yönlendirme eğitimini düzenle
+ .
+URL:https://sezersipahi.github.io/Social-Policies/#mart
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-kadinlar-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:Dünya Kadınlar Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-yaslilara-saygi-haftasi@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270325
+SUMMARY:Yaşlılara Saygı Haftası
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-down-sendromu-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270321
+DTEND;VALUE=DATE:20270322
+SUMMARY:Dünya Down Sendromu Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-nisan@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Nisan faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• Kadınların mesleki eğitimini\,
+  ulaşım ve çocuk bakım desteğini başlat.\n• Engelli bireyler ve de
+ rneklerle incelenecek 20 noktayı belirle.\n• 23 Nisan haftasında çocu
+ klarla okul yolu ve oyun alanı ihtiyaçlarını görüş.
+URL:https://sezersipahi.github.io/Social-Policies/#nisan
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-otizm-farkindalik-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Dünya Otizm Farkındalık Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-ulusal-egemenlik-ve-cocuk-bayrami@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270423
+DTEND;VALUE=DATE:20270424
+SUMMARY:Ulusal Egemenlik ve Çocuk Bayramı
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-emek-ve-dayanisma-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:Emek ve Dayanışma Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-mayis@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:Mayıs faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• 10–16 Mayıs Engelliler Haftas
+ ı çevresinde erişilebilirlik saha incelemelerini yap.\n• 15 Mayıs Ul
+ uslararası Aile Günü kapsamında aile ve bakım desteklerini tanıt.\n
+ • 19 Mayıs haftasında gençlerin mahalle projeleri için çağrı aç.
+URL:https://sezersipahi.github.io/Social-Policies/#mayis
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-engelliler-haftasi@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270517
+SUMMARY:Engelliler Haftası
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-uluslararasi-aile-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270516
+SUMMARY:Uluslararası Aile Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-ataturku-anma-genclik-ve-spor-bayrami@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270519
+DTEND;VALUE=DATE:20270520
+SUMMARY:Atatürk’ü Anma\, Gençlik ve Spor Bayramı
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-haziran@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Haziran faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• Gençlik başvurularını değerl
+ endir ve beş ekibi seç.\n• Mesleki eğitimleri tamamla ve iş görüş
+ melerini planla.\n• Yaşlı destek programının ilk katılımcılarıyl
+ a üç aylık değerlendirme yap.
+URL:https://sezersipahi.github.io/Social-Policies/#haziran
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-cocuk-isciligiyle-mucadele-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270612
+DTEND;VALUE=DATE:20270613
+SUMMARY:Dünya Çocuk İşçiliğiyle Mücadele Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-temmuz@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:Temmuz faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• İşveren görüşmelerini ve ilk
+  işe yerleştirmeleri yürüt.\n• Gençlik ekiplerine mentorluk ve malz
+ eme desteği sağla.\n• Erişilebilirlik iyileştirmelerinin teknik uygu
+ lama takvimini belirle.
+URL:https://sezersipahi.github.io/Social-Policies/#temmuz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-agustos@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+SUMMARY:Ağustos faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• 12 Ağustos Uluslararası Gençli
+ k Günü haftasında ekiplerin ara sonuçlarını değerlendir.\n• İkin
+ ci iş görüşmesi turunu yap.\n• Öncelikli erişilebilirlik uygulamal
+ arını başlat.
+URL:https://sezersipahi.github.io/Social-Policies/#agustos
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-uluslararasi-genclik-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270812
+DTEND;VALUE=DATE:20270813
+SUMMARY:Uluslararası Gençlik Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-eylul@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Eylül faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• 1 Eylül Uşak’ın kurtuluş y
+ ıl dönümü çevresinde sosyal hizmet ve gönüllülük buluşması düz
+ enle.\n• Gençlik projelerini yerinde izle.\n• Erişilebilirlik çalı
+ şmalarını sürdür.
+URL:https://sezersipahi.github.io/Social-Policies/#eylul
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-usakin-kurtulus-yil-donumu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Uşak’ın kurtuluş yıl dönümü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-yaslilar-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+SUMMARY:Dünya Yaşlılar Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-ekim@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+SUMMARY:Ekim faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• 1 Ekim Dünya Yaşlılar Günü h
+ aftasında destek ihtiyaçlarının karşılanma durumunu değerlendir.\n
+ • 17 Ekim çevresinde sosyal yardım yönlendirmelerini ve başvuru sür
+ elerini gözden geçir.\n• Temmuzda işe başlayanlarla 90 günlük taki
+ p görüşmesi yap.
+URL:https://sezersipahi.github.io/Social-Policies/#ekim
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-ruh-sagligi-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271010
+DTEND;VALUE=DATE:20271011
+SUMMARY:Dünya Ruh Sağlığı Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-uluslararasi-yoksullugun-ortadan-kaldirilmasi-gunu@sezersipahi.git
+ hub.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271017
+DTEND;VALUE=DATE:20271018
+SUMMARY:Uluslararası Yoksulluğun Ortadan Kaldırılması Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-kasim@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271101
+DTEND;VALUE=DATE:20271102
+SUMMARY:Kasım faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• Ağustosta işe başlayanların 9
+ 0 günlük takibini tamamla.\n• 25 Kasım haftasında güvenli yönlendi
+ rme tatbikatı yap ve başvuru bilgilerini güncelle.\n• Son gezici saha
+  gününün ardından açık başvuruları takip et.
+URL:https://sezersipahi.github.io/Social-Policies/#kasim
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-cocuk-haklari-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271120
+DTEND;VALUE=DATE:20271121
+SUMMARY:Dünya Çocuk Hakları Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-kadina-yonelik-siddete-karsi-uluslararasi-mucadele-gunu@sezersipah
+ i.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271125
+DTEND;VALUE=DATE:20271126
+SUMMARY:Kadına Yönelik Şiddete Karşı Uluslararası Mücadele Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-plan-aralik@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271201
+DTEND;VALUE=DATE:20271202
+SUMMARY:Aralık faaliyet hatırlatması
+DESCRIPTION:Ay başı hatırlatması\n• 3 Aralık Dünya Engelliler Gün
+ ü haftasında tamamlanan iyileştirmeleri kullanıcılarla yerinde kontro
+ l et.\n• 5 Aralık Dünya Gönüllüler Günü çevresinde gençlik proj
+ elerinin sonuçlarını paylaş.\n• Projelerin göstergelerini gözden g
+ eçir ve 2028’de genişletilebilecek çalışmaları belirle.
+URL:https://sezersipahi.github.io/Social-Policies/#aralik
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-engelliler-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271203
+DTEND;VALUE=DATE:20271204
+SUMMARY:Dünya Engelliler Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-dunya-gonulluler-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271205
+DTEND;VALUE=DATE:20271206
+SUMMARY:Dünya Gönüllüler Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-insan-haklari-gunu@sezersipahi.github.io
+DTSTAMP:20261217T154051Z
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271211
+SUMMARY:İnsan Hakları Günü
+DESCRIPTION:Uşak 2027 Sosyal Politika Planı · Önemli günler
+URL:https://sezersipahi.github.io/Social-Policies/#onemli-gunler
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
