@@ -184,6 +184,22 @@ h1 {
 .project > p { min-height: 4.7em; margin-top: 8px; color: var(--body); font-size: 13px; line-height: 1.57; }
 .project p.project-target { min-height: 0; margin-top: 12px; color: var(--blue); font-size: 12px; font-weight: 650; }
 .project-disclosure { margin-top: 12px; border-top: 1px solid var(--line); }
+.project-page-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
+.project-page-link:hover, .project-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media screen {
+  .project-page-link:not([hidden]) + .project-disclosure { display: none; }
+}
 summary {
   display: flex;
   align-items: center;
@@ -216,6 +232,46 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .project-disclosure dd { margin-bottom: 12px; }
 .project-disclosure ol { margin: 0; padding-left: 20px; }
 .project-disclosure li + li { margin-top: 5px; }
+
+.project-page-header { padding-block: 20px clamp(32px, 5vw, 62px); border-bottom: 1px solid var(--line); background: var(--blue-wash); }
+.project-back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--blue); font-size: 13px; font-weight: 800; }
+.project-page-intro { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px clamp(30px, 6vw, 83px); margin-top: clamp(18px, 3vw, 37px); }
+.project-page-intro > div { flex: 1 1 420px; min-width: 0; }
+.project-page-intro h1 { margin-top: 0; font-size: clamp(39px, 6vw, 75px); line-height: 1.04; overflow-wrap: anywhere; }
+.project-page-intro .scope { margin-bottom: 8px; }
+.project-page-summary { max-width: 62ch; margin-top: 15px; color: var(--body); font-size: clamp(15px, 2vw, 18px); line-height: 1.65; }
+.project-page-intro .editor-button { margin-top: 16px; }
+.project-page-intro .project-status { margin-top: 10px; margin-bottom: 0; }
+.project-page-target {
+  flex: 0 1 274px;
+  padding: 17px 20px;
+  border: 1px solid #c7dfef;
+  border-radius: 10px;
+  background: var(--white);
+  overflow-wrap: anywhere;
+}
+.project-page-target dt { margin-bottom: 4px; color: var(--muted); font-size: 12px; font-weight: 800; }
+.project-page-target dd { color: var(--blue); font: 640 24px/1.2 var(--serif); }
+.project-page-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px clamp(28px, 7vw, 95px);
+  padding-block: clamp(30px, 5vw, 65px);
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.project-page-plan dt { margin-bottom: 7px; color: var(--ink); font: 640 clamp(23px, 3vw, 32px)/1.15 var(--serif); letter-spacing: -.028em; }
+.project-page-plan > div + div { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.project-page-plan ol { margin: 0; padding-inline-start: 24px; }
+.project-page-plan li { padding-inline-start: 4px; }
+.project-page-plan li + li { margin-top: 9px; }
+.project-page-plan li::marker { color: var(--blue); font-weight: 800; }
+.project-page-team { padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--blue-wash); font-size: 14px; }
+.project-page-team dt { margin-bottom: 4px; color: var(--ink); font-weight: 800; }
+.project-page-team > div + div { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 
 .project-section-heading {
   display: flex;
@@ -408,6 +464,8 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .field-photo img { aspect-ratio: 3 / 2; object-position: center; }
   .project-grid, .quarter-months, .date-list { grid-template-columns: minmax(0, 1fr); }
   .project > p { min-height: 0; }
+  .project-page-body { grid-template-columns: minmax(0, 1fr); }
+  .project-page-target { flex: 1 1 100%; }
   .quarter-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .editor-fields { grid-template-columns: minmax(0, 1fr); }
 }
@@ -421,7 +479,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     from { opacity: .5; transform: translateY(7px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  .opening-copy, .facts, .field-photo { animation: ease-in-up 450ms ease-out both; }
+  .opening-copy, .facts, .field-photo, .project-page-intro { animation: ease-in-up 450ms ease-out both; }
   .facts { animation-delay: 55ms; }
   .field-photo { animation-delay: 90ms; }
   .quarter-panel[role="tabpanel"]:not([hidden]), details[open] dl, details[open] .date-list { animation: ease-in-up 230ms ease-out both; }
@@ -432,7 +490,8 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   @page { margin: 14mm; }
   :root { background: #fff; }
   .masthead, .opening-actions, .field-photo, .quarter-navigation, .skip, .footer a, summary span,
-  #manage-projects, .project-management, .project-status, .project-card-actions, .editor-dialog { display: none !important; }
+  #manage-projects, .project-management, .project-status, .project-card-actions, .editor-dialog,
+  .project-page-link, .project-back, #edit-project-page { display: none !important; }
   .shell { width: 100%; }
   .opening, .section { padding-block: 14px; }
   .opening-grid { display: block; padding-bottom: 0; }
@@ -443,7 +502,12 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .project, .month, .date-list li { break-inside: avoid; }
   .quarter-panel[hidden], .quarter-panel[role="tabpanel"] > h3 { display: block !important; }
   .quarter-panel[role="tabpanel"] { margin-top: 16px; }
-  .programme, .facts, .year-end, .month header span, .footer { background: #fff; }
+  .project-page-header { padding-block: 0 14px; }
+  .project-page-intro { margin-top: 0; }
+  .project-page-intro h1 { font-size: 38px; }
+  .project-page-body { gap: 20px; padding-block: 16px; }
+  .project-page-plan > div, .project-page-team { break-inside: avoid; }
+  .programme, .facts, .year-end, .month header span, .footer, .project-page-header, .project-page-team { background: #fff; }
 }
 </style>
 </head>
@@ -464,7 +528,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     </div>
   </header>
 
-  <main id="icerik">
+  <main id="icerik" tabindex="-1">
     <section class="opening" aria-labelledby="page-title">
       <div class="shell">
         <div class="opening-grid">
@@ -650,6 +714,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
             <h3 data-project-field="title"></h3>
             <p data-project-field="summary"></p>
             <p class="project-target" data-project-field="target"></p>
+            <a class="project-page-link" hidden>Proje sayfasını aç <span aria-hidden="true">→</span></a>
             <details class="project-disclosure">
               <summary>Proje planını incele <span aria-hidden="true"></span></summary>
               <dl>
@@ -668,31 +733,6 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
             </div>
           </article>
       </template>
-      <dialog id="project-dialog" class="editor-dialog" aria-labelledby="editor-title">
-        <form id="project-form">
-          <header class="editor-dialog-header">
-            <h3 id="editor-title">Proje ekle</h3>
-            <button type="button" class="editor-link" id="close-editor" aria-label="Formu kapat">Kapat</button>
-          </header>
-          <div class="editor-fields">
-            <label>Proje adı <input name="title" required maxlength="110"></label>
-            <label>Kart özeti <textarea name="summary" rows="2" required maxlength="270"></textarea></label>
-            <label>Kısa hedef <input name="target" maxlength="145" placeholder="Örn. 12 saha günü · En az 150 görüşme"></label>
-            <label>Amaç <textarea name="purpose" rows="2" required maxlength="700"></textarea></label>
-            <label>Hedef kitle <textarea name="audience" rows="2" required maxlength="500"></textarea></label>
-            <label>Önerilen sorumlu kurum <input name="lead" maxlength="190"></label>
-            <label>İş birliği yapabilecek kurumlar <textarea name="partners" rows="2" maxlength="800"></textarea></label>
-            <label class="editor-wide">Uygulama adımları <small>Her adımı yeni bir satıra yazın. Dilerseniz ay veya dönem ekleyin.</small><textarea name="steps" rows="4" maxlength="2400"></textarea></label>
-            <label>Beklenen çıktılar <textarea name="outputs" rows="2" maxlength="700"></textarea></label>
-            <label>Başarı ölçütleri <textarea name="metrics" rows="2" maxlength="800"></textarea></label>
-          </div>
-          <p id="project-form-status" class="project-form-status" role="alert" hidden></p>
-          <footer class="editor-dialog-actions">
-            <button type="button" class="editor-button" id="cancel-editor">Vazgeç</button>
-            <button type="submit" class="editor-button editor-primary">Taslağa kaydet</button>
-          </footer>
-        </form>
-      </dialog>
     </section>
 
     <section class="section programme" id="takvim" aria-labelledby="calendar-title">
@@ -772,7 +812,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
               </article>
               <article id="aralik" class="month">
                 <header><h4>Aralık</h4><span>Yıl sonu değerlendirmesi</span></header>
-                <ul><li>3 Aralık Dünya Engelliler Günü haftasında tamamlanan iyileştirmeleri kullanıcılarla yerinde kontrol et.</li><li>5 Aralık Dünya Gönüllüler Günü çevresinde gençlik projelerinin sonuçlarını paylaş.</li><li>Altı projenin göstergelerini gözden geçir ve 2028’de genişletilebilecek çalışmaları belirle.</li></ul>
+                <ul><li>3 Aralık Dünya Engelliler Günü haftasında tamamlanan iyileştirmeleri kullanıcılarla yerinde kontrol et.</li><li>5 Aralık Dünya Gönüllüler Günü çevresinde gençlik projelerinin sonuçlarını paylaş.</li><li>Projelerin göstergelerini gözden geçir ve 2028’de genişletilebilecek çalışmaları belirle.</li></ul>
               </article>
             </div>
           </section>
@@ -817,6 +857,56 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
         </ul>
       </details>
     </section>
+
+    <section id="project-page" aria-labelledby="project-page-title" hidden>
+      <header class="project-page-header">
+        <div class="shell">
+          <a class="project-back" href="#projeler"><span aria-hidden="true">←</span> Tüm projelere dön</a>
+          <div class="project-page-intro">
+            <div>
+              <p id="project-draft-label" class="scope" hidden>Tarayıcıdaki proje taslağı</p>
+              <h1 id="project-page-title" tabindex="-1"></h1>
+              <p class="project-page-summary" id="project-page-summary"></p>
+              <button type="button" class="editor-button" id="edit-project-page" hidden>Projeyi düzenle</button>
+              <p class="project-status" id="project-page-status" role="status" hidden></p>
+            </div>
+            <dl id="project-page-target" class="project-page-target">
+              <div><dt>Proje hedefi</dt><dd></dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="shell project-page-body" id="project-page-body">
+        <dl class="project-page-plan" aria-label="Uygulama planı"></dl>
+        <dl class="project-page-team" aria-label="Hedef kitle ve kurumlar"></dl>
+      </div>
+    </section>
+
+    <dialog id="project-dialog" class="editor-dialog" aria-labelledby="editor-title">
+      <form id="project-form">
+        <header class="editor-dialog-header">
+          <h3 id="editor-title">Proje ekle</h3>
+          <button type="button" class="editor-link" id="close-editor" aria-label="Formu kapat">Kapat</button>
+        </header>
+        <div class="editor-fields">
+          <label>Proje adı <input name="title" required maxlength="110"></label>
+          <label>Kart özeti <textarea name="summary" rows="2" required maxlength="270"></textarea></label>
+          <label>Kısa hedef <input name="target" maxlength="145" placeholder="Örn. 12 saha günü · En az 150 görüşme"></label>
+          <label>Amaç <textarea name="purpose" rows="2" required maxlength="700"></textarea></label>
+          <label>Hedef kitle <textarea name="audience" rows="2" required maxlength="500"></textarea></label>
+          <label>Önerilen sorumlu kurum <input name="lead" maxlength="190"></label>
+          <label>İş birliği yapabilecek kurumlar <textarea name="partners" rows="2" maxlength="800"></textarea></label>
+          <label class="editor-wide">Uygulama adımları <small>Her adımı yeni bir satıra yazın. Dilerseniz ay veya dönem ekleyin.</small><textarea name="steps" rows="4" maxlength="2400"></textarea></label>
+          <label>Beklenen çıktılar <textarea name="outputs" rows="2" maxlength="700"></textarea></label>
+          <label>Başarı ölçütleri <textarea name="metrics" rows="2" maxlength="800"></textarea></label>
+        </div>
+        <p id="project-form-status" class="project-form-status" role="alert" hidden></p>
+        <footer class="editor-dialog-actions">
+          <button type="button" class="editor-button" id="cancel-editor">Vazgeç</button>
+          <button type="submit" class="editor-button editor-primary">Taslağa kaydet</button>
+        </footer>
+      </form>
+    </dialog>
   </main>
 
   <footer class="footer">
@@ -845,6 +935,22 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   const form = document.querySelector("#project-form");
   const formStatus = document.querySelector("#project-form-status");
   const editorTitle = document.querySelector("#editor-title");
+  const projectPage = document.querySelector("#project-page");
+  const pageTitle = document.querySelector("#project-page-title");
+  const pageBack = projectPage.querySelector(".project-back");
+  const pageEdit = document.querySelector("#edit-project-page");
+  const pageStatus = document.querySelector("#project-page-status");
+  const overview = document.querySelectorAll("#icerik > section:not(#project-page)");
+  const homeTitle = document.title;
+  const navigation = Array.from(document.querySelectorAll(".masthead a"), (link) => [link, link.getAttribute("href")]);
+  const projectSlugs = new Map([
+    ["gezici-title", "gezici-sosyal-destek-masasi"],
+    ["yasli-title", "yaslilara-duzenli-destek"],
+    ["istihdam-title", "kadinlar-icin-ise-gecis-programi"],
+    ["erisim-title", "erisilebilir-usak"],
+    ["genclik-title", "genclerin-mahalle-projeleri"],
+    ["yonlendirme-title", "kadinlar-icin-guvenli-yonlendirme-agi"],
+  ]);
 
   const published = Array.from(list.querySelectorAll("[data-project-id]"), (card) => ({
     id: card.dataset.projectId,
@@ -857,6 +963,8 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   let knownStorage = null;
   let storageAvailable = true;
   let editingId = null;
+  let pageRoute = null;
+  let draftRoute = false;
 
   function isProject(project) {
     return project &&
@@ -912,28 +1020,62 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     element.textContent = message;
   }
 
-  function paintProjects(root, projects, editable = false) {
+  function projectSlug(project) {
+    return projectSlugs.get(project.id) ?? project.id.replace(/^proje-/, "");
+  }
+
+  function newProjectId(title, projects) {
+    const base = title.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "")
+      .replaceAll("ı", "i").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "proje";
+    const taken = new Set([...published, ...projects].map(projectSlug));
+    let slug = base;
+    for (let suffix = 2; taken.has(slug); suffix += 1) slug = `${base}-${suffix}`;
+    return `proje-${slug}`;
+  }
+
+  function projectUrl(slug, privateView = false) {
+    const params = new URLSearchParams({ proje: slug });
+    if (privateView) params.set("taslak", "1");
+    return `?${params}`;
+  }
+
+  function homeUrl(hash, privateView = false) {
+    const url = new URL(location.href);
+    url.search = privateView ? "?taslak=1" : "";
+    url.hash = hash;
+    return url.href;
+  }
+
+  function fillCard(project) {
+    const card = template.content.firstElementChild.cloneNode(true);
+    card.dataset.projectId = project.id;
+    card.setAttribute("aria-labelledby", project.id);
+    card.querySelector("h3").id = project.id;
+
+    for (const key of fields) {
+      const field = card.querySelector(`[data-project-field="${key}"]`);
+      field.textContent = project[key];
+      (field.closest("dd")?.parentElement ?? field).hidden = !project[key];
+    }
+
+    const steps = card.querySelector("[data-project-steps]");
+    steps.closest("dd").parentElement.hidden = project.steps.length === 0;
+    steps.replaceChildren(...project.steps.map((step) => {
+      const item = document.createElement("li");
+      item.textContent = step;
+      return item;
+    }));
+    return card;
+  }
+
+  function paintProjects(root, projects, { interactive = false, editable = false } = {}) {
     const targetList = root.querySelector("#project-list");
     const cards = projects.map((project) => {
-      const card = template.content.firstElementChild.cloneNode(true);
-      card.dataset.projectId = project.id;
-      card.setAttribute("aria-labelledby", project.id);
-      card.querySelector("h3").id = project.id;
-
-      for (const key of fields) {
-        const field = card.querySelector(`[data-project-field="${key}"]`);
-        field.textContent = project[key];
-        (field.closest("dd")?.parentElement ?? field).hidden = !project[key];
-      }
-
-      const steps = card.querySelector("[data-project-steps]");
-      steps.closest("dd").parentElement.hidden = project.steps.length === 0;
-      steps.replaceChildren(...project.steps.map((step) => {
-        const item = document.createElement("li");
-        item.textContent = step;
-        return item;
-      }));
-
+      const card = fillCard(project);
+      const link = card.querySelector(".project-page-link");
+      link.href = projectUrl(projectSlug(project), editable);
+      link.hidden = !interactive;
+      link.setAttribute("aria-label", `${project.title} — Proje sayfasını aç`);
       card.querySelector(".project-card-actions").hidden = !editable;
       card.querySelector('[data-action="edit"]').setAttribute("aria-label", `${project.title} projesini düzenle`);
       card.querySelector('[data-action="remove"]').setAttribute("aria-label", `${project.title} projesini kaldır`);
@@ -945,15 +1087,76 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     root.querySelector("#empty-projects").hidden = projects.length > 0;
   }
 
+  function renderProjectPage() {
+    const project = (draftRoute ? projectsInEditor() : published).find((item) => projectSlug(item) === pageRoute);
+    const missingMessage = draftRoute
+      ? "Proje bu tarayıcının taslağında bulunamadı. Proje listesine dönerek taslağın güncel hâlini açabilirsiniz."
+      : "Bu adreste yayımlanmış bir proje bulunamadı. Güncel projelere listeden ulaşabilirsiniz.";
+    pageTitle.textContent = project?.title ?? "Proje bulunamadı";
+    document.title = `${pageTitle.textContent} | Uşak 2027`;
+    projectPage.querySelector("#project-page-summary").textContent = project?.summary ?? missingMessage;
+    projectPage.querySelector("#project-draft-label").hidden = !draftRoute || !project;
+    pageBack.href = homeUrl("#projeler", draftRoute);
+    pageEdit.hidden = !project;
+    const target = projectPage.querySelector("#project-page-target");
+    target.hidden = !project?.target;
+    target.querySelector("dd").textContent = project?.target ?? "";
+
+    const body = projectPage.querySelector("#project-page-body");
+    body.hidden = !project;
+    if (!project) return;
+
+    const groups = Array.from(fillCard(project).querySelectorAll(".project-disclosure dl > div:not([hidden])"));
+    const team = groups.filter((group) => group.querySelector('[data-project-field="audience"], [data-project-field="lead"], [data-project-field="partners"]'));
+    body.querySelector(".project-page-team").replaceChildren(...team);
+    body.querySelector(".project-page-plan").replaceChildren(...groups.filter((group) => !team.includes(group)));
+  }
+
   function render() {
-    paintProjects(document, managing ? projectsInEditor() : published, managing);
+    const onProjectPage = pageRoute !== null;
+    for (const section of overview) section.hidden = onProjectPage;
+    for (const [link, hash] of navigation) link.href = onProjectPage ? homeUrl(hash) : hash;
+    document.getElementById("print-plan").textContent = onProjectPage ? "Projeyi yazdır" : "Planı yazdır";
+    projectPage.hidden = !onProjectPage;
+    if (onProjectPage) {
+      renderProjectPage();
+      return;
+    }
+
+    document.title = homeTitle;
+    paintProjects(document, managing ? projectsInEditor() : published, { interactive: true, editable: managing });
     discard.hidden = !draft;
     toolbar.hidden = !managing;
     manage.setAttribute("aria-expanded", String(managing));
     manage.textContent = managing ? "Düzenlemeyi kapat" : draft ? "Proje taslağını aç" : "Projeleri düzenle";
   }
 
+  function readRoute() {
+    const params = new URLSearchParams(location.search);
+    pageRoute = params.get("proje");
+    draftRoute = params.get("taslak") === "1";
+    managing = pageRoute === null && draftRoute;
+    showMessage(pageStatus, "");
+    render();
+  }
+
+  function keepSessionDraft(event) {
+    if (storageAvailable || !draft || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link || new URL(link.href).searchParams.get("taslak") !== "1") return;
+
+    history.pushState(null, "", link.href);
+    event.preventDefault();
+    readRoute();
+    (pageRoute === null ? manage : pageTitle).focus();
+    if (pageRoute !== null) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function focusEdit(projectId) {
+    if (pageRoute !== null) {
+      pageEdit.focus();
+      return;
+    }
     const card = Array.from(list.children).find((item) => item.dataset.projectId === projectId);
     (card?.querySelector('[data-action="edit"]') ?? add).focus();
   }
@@ -976,8 +1179,12 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     const result = storeDraft(next);
     if (result === "conflict") return false;
 
+    if (pageRoute !== null) {
+      draftRoute = Boolean(draft);
+      history.replaceState(history.state, "", projectUrl(pageRoute, draftRoute));
+    }
     render();
-    showMessage(status, result === "session"
+    showMessage(pageRoute === null ? status : pageStatus, result === "session"
       ? `${message} Tarayıcı kalıcı kayda izin vermedi. Taslağı korumak için bu sekmeden yayın dosyasını indirin.`
       : message);
     return true;
@@ -993,6 +1200,21 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   });
 
   add.addEventListener("click", () => openEditor());
+  pageEdit.addEventListener("click", () => {
+    loadDraft();
+    const project = projectsInEditor().find((item) => projectSlug(item) === pageRoute);
+    if (project) {
+      openEditor(project);
+    } else {
+      showMessage(pageStatus, "Bu proje taslağınızdan kaldırılmış. Taslağı proje listesinden açabilirsiniz.");
+    }
+  });
+  list.addEventListener("click", keepSessionDraft);
+  pageBack.addEventListener("click", keepSessionDraft);
+  window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("proje") !== pageRoute || (params.get("taslak") === "1") !== draftRoute) readRoute();
+  });
   list.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
     if (!managing || !button) return;
@@ -1020,8 +1242,9 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const values = new FormData(form);
+    const projects = projectsInEditor();
     const project = {
-      id: editingId ?? `proje-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      id: editingId ?? newProjectId(String(values.get("title")), projects),
       ...Object.fromEntries(fields.map((key) => [key, String(values.get(key)).trim()])),
       steps: String(values.get("steps")).split(/\r?\n/).map((step) => step.trim()).filter(Boolean),
     };
@@ -1033,7 +1256,6 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
       return;
     }
 
-    const projects = projectsInEditor();
     const next = editingId ? projects.map((item) => item.id === editingId ? project : item) : [...projects, project];
     if (!persistProjects(next, editingId ? "Proje taslakta güncellendi." : "Proje taslağa eklendi.")) {
       showMessage(formStatus, "Taslak başka bir sekmede değişti. Girdiklerinizi kopyalayıp düzenlemeyi yeniden açın.");
@@ -1125,7 +1347,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 
   loadDraft();
   manage.hidden = false;
-  render();
+  readRoute();
 })();
 
 const periodControl = document.querySelector("#quarter-navigation");
