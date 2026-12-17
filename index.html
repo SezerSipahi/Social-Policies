@@ -386,6 +386,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .project-form-status { padding: 8px 18px; color: #843c36; font-size: 13px; line-height: 1.5; }
 #gallery-publish-dialog { max-width: 500px; }
 .gallery-publish-fields { grid-template-columns: minmax(0, 1fr); color: var(--body); font-size: 14px; line-height: 1.65; }
+.gallery-credential-fields { display: grid; gap: 10px; }
 .gallery-publish-fields a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .gallery-publish-fields strong, .gallery-publish-fields label { color: var(--ink); }
 
@@ -514,7 +515,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .masthead, .opening-actions, .field-photo, .quarter-navigation, .skip, .footer a, summary span,
   #manage-projects, .project-management, .project-status, .project-card-actions, .editor-dialog,
   .project-page-link, .project-back, #edit-project-page, #edit-project-photos, #publish-project-photos,
-  .gallery-public-link { display: none !important; }
+  .gallery-public-link, #disconnect-gallery-github { display: none !important; }
   .shell { width: 100%; }
   .opening, .section { padding-block: 14px; }
   .opening-grid { display: block; padding-bottom: 0; }
@@ -917,6 +918,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
           <div class="editor-toolbar">
             <button type="button" class="editor-button" id="edit-project-photos">Fotoğraf ekle</button>
             <button type="button" class="editor-button editor-primary" id="publish-project-photos" hidden>Fotoğrafları yayımla</button>
+            <button type="button" class="editor-link" id="disconnect-gallery-github" hidden>GitHub bağlantısını kaldır</button>
           </div>
         </header>
         <p id="gallery-publish-status" class="project-status" role="status" hidden></p>
@@ -964,8 +966,12 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
         </header>
         <div class="editor-fields gallery-publish-fields">
           <p id="gallery-publish-summary"></p>
-          <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’da erişim anahtarı oluştur</a>. Depo olarak <strong>SezerSipahi/Social-Policies</strong> seçin, <strong>Contents</strong> iznini <strong>Read and write</strong> yapın.</p>
-          <label>GitHub erişim anahtarı <input type="password" id="gallery-publish-token" autocomplete="off" required spellcheck="false" autocapitalize="off" placeholder="github_pat_…"></label>
+          <div id="gallery-credential-fields" class="gallery-credential-fields" hidden>
+            <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’da erişim anahtarı oluştur</a>. Depo olarak <strong>SezerSipahi/Social-Policies</strong> seçin, <strong>Contents</strong> iznini <strong>Read and write</strong> yapın.</p>
+            <label>GitHub erişim anahtarı <input type="password" id="gallery-publish-token" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_…" aria-describedby="gallery-credential-hint"></label>
+            <p id="gallery-credential-hint">Anahtar, sonraki yayınlar için bu tarayıcıda şifreli olarak saklanır.</p>
+          </div>
+          <p id="gallery-saved-connection" hidden>Bu tarayıcı kayıtlı GitHub bağlantısını kullanacak.</p>
           <p id="gallery-publish-feedback" role="status" hidden></p>
         </div>
         <footer class="editor-dialog-actions">
@@ -994,6 +1000,85 @@ const galleryPublisher = (() => {
   const galleryTag = '<script type="application/json" ' + 'id="project-photo-data">';
   const galleryEnd = "<" + "/script>";
   const changedMessage = "GitHub’daki proje veya galeri bu sırada değişti. Sayfayı yenileyip güncel fotoğrafları kontrol edin. Taslağınız saklandı.";
+  let keyDatabase;
+
+  function openKeyDatabase() {
+    keyDatabase ??= new Promise((resolve, reject) => {
+      if (!enabled || !globalThis.crypto?.subtle) {
+        reject(new Error("Bu tarayıcı GitHub bağlantısını saklayamıyor."));
+        return;
+      }
+      const request = indexedDB.open("usak-2027-gallery-auth", 1);
+      let blocked = false;
+      request.onupgradeneeded = () => request.result.createObjectStore("connections");
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error("GitHub bağlantı deposu açılamadı."));
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => {
+          db.close();
+          keyDatabase = undefined;
+        };
+        if (blocked) db.close();
+        else resolve(db);
+      };
+    });
+    return keyDatabase;
+  }
+
+  async function accessConnection(action, value) {
+    const db = await openKeyDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction("connections", action === "read" ? "readonly" : "readwrite");
+      const store = transaction.objectStore("connections");
+      let result;
+      if (action === "save") {
+        store.put(value, "github");
+      } else {
+        const request = store.get("github");
+        request.onsuccess = () => {
+          if (action === "read") result = request.result;
+          else if (!value || request.result?.id === value) store.delete("github");
+        };
+      }
+      transaction.oncomplete = () => resolve(result);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
+  async function hasConnection() {
+    if (!enabled) return false;
+    return Boolean(await accessConnection("read").catch(() => null));
+  }
+
+  function disconnect(id) {
+    return accessConnection("remove", id);
+  }
+
+  async function remember(token) {
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(token));
+    await accessConnection("save", { id: crypto.randomUUID(), key, iv, ciphertext });
+  }
+
+  async function savedToken() {
+    const connection = await accessConnection("read").catch(() => null);
+    const reconnect = "Bu tarayıcıda kayıtlı GitHub bağlantısı bulunamadı. Erişim anahtarınızı girin.";
+    if (!connection) throw new Error(reconnect, { cause: "github-key-required" });
+
+    try {
+      const { id, key, iv, ciphertext } = connection;
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+      return { id, token: new TextDecoder().decode(plain) };
+    } catch {
+      await disconnect(connection.id).catch(() => {});
+      throw new Error(reconnect, { cause: "github-key-required" });
+    }
+  }
 
   function samePhotos(first, second) {
     return Array.isArray(first) && Array.isArray(second) && first.length === second.length &&
@@ -1054,7 +1139,8 @@ const galleryPublisher = (() => {
       throw new Error("GitHub işlem sınırına ulaştı. Biraz sonra yeniden deneyin.");
     }
     if ([401, 403, 404].includes(response.status)) {
-      throw new Error("GitHub izin vermedi. Anahtarın süresini ve Social-Policies deposu için Contents yazma iznini kontrol edin.");
+      throw new Error("GitHub izin vermedi. Anahtarın süresini ve Social-Policies deposu için Contents yazma iznini kontrol edin.",
+        { cause: "github-access" });
     }
     if (response.status === 413) throw new Error("Fotoğraflar yayın dosyası için fazla büyük. Birkaç fotoğrafı kaldırıp yeniden deneyin.");
     throw new Error(`GitHub yayın dosyasını güncelleyemedi (${response.status}). Yeniden deneyebilirsiniz.`);
@@ -1085,9 +1171,7 @@ const galleryPublisher = (() => {
     });
   }
 
-  async function publish({ id, photos, previousPhotos, newCard }, token) {
-    if (!enabled) throw new Error("Fotoğrafları herkese açık proje sayfasından yayımlayın.");
-
+  async function publishRevision({ id, photos, previousPhotos, newCard }, token) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const { sha, html } = await readRevision(token);
       const gallery = readGallery(html);
@@ -1116,6 +1200,28 @@ const galleryPublisher = (() => {
     }
   }
 
+  async function publish(update, enteredToken) {
+    if (!enabled) throw new Error("Fotoğrafları herkese açık proje sayfasından yayımlayın.");
+    const connection = enteredToken ? null : await savedToken();
+    try {
+      await publishRevision(update, connection?.token ?? enteredToken);
+    } catch (error) {
+      if (connection && error?.cause === "github-access") {
+        await disconnect(connection.id).catch(() => {});
+        throw new Error(error.message, { cause: "github-key-required" });
+      }
+      throw error;
+    }
+
+    if (connection) return hasConnection();
+    try {
+      await remember(enteredToken);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function verify(id, photos) {
     for (let attempt = 0; attempt < 12; attempt += 1) {
       const url = new URL(site);
@@ -1134,7 +1240,7 @@ const galleryPublisher = (() => {
     return false;
   }
 
-  return { enabled, samePhotos, serialize, publish, verify };
+  return { enabled, samePhotos, serialize, publish, verify, hasConnection, disconnect };
 })();
 
 (() => {
@@ -1175,6 +1281,9 @@ const galleryPublisher = (() => {
   const galleryDialog = document.querySelector("#gallery-publish-dialog");
   const galleryForm = document.querySelector("#gallery-publish-form");
   const galleryToken = document.querySelector("#gallery-publish-token");
+  const galleryCredentials = document.querySelector("#gallery-credential-fields");
+  const gallerySavedConnection = document.querySelector("#gallery-saved-connection");
+  const disconnectGallery = document.querySelector("#disconnect-gallery-github");
   const galleryFeedback = document.querySelector("#gallery-publish-feedback");
   const gallerySubmit = galleryForm.querySelector('button[type="submit"]');
   const cancelGalleryPublish = document.querySelector("#cancel-gallery-publish");
@@ -1703,18 +1812,53 @@ const galleryPublisher = (() => {
   pageEdit.addEventListener("click", openPageEditor);
   galleryEdit.addEventListener("click", openPageEditor);
 
-  galleryPublish.addEventListener("click", () => {
+  function setGalleryConnection(connected) {
+    galleryCredentials.hidden = connected;
+    galleryToken.required = !connected;
+    gallerySavedConnection.hidden = !connected;
+    disconnectGallery.hidden = !connected;
+  }
+
+  async function refreshGalleryConnection() {
+    const connected = await galleryPublisher.hasConnection();
+    if (!galleryDialog.open && !saving) setGalleryConnection(connected);
+  }
+
+  galleryPublish.addEventListener("click", async () => {
     if (saving || galleryDialog.open || galleryPublish.hidden) return;
-    const project = projectsInEditor().find((item) => projectSlug(item) === pageRoute);
-    if (!project) return;
+    const slug = pageRoute;
+    galleryPublish.disabled = true;
+    const connected = await galleryPublisher.hasConnection();
+    galleryPublish.disabled = false;
+    const project = projectsInEditor().find((item) => projectSlug(item) === slug);
+    if (saving || editor.open || !project || pageRoute !== slug) return;
     const alreadyPublished = published.some((item) => item.id === project.id);
     document.querySelector("#gallery-publish-summary").textContent = alreadyPublished
       ? "Bu projenin galerisindeki değişiklikler herkese açık sitede görünecek."
       : "Bu yeni projenin planı ve fotoğrafları birlikte herkese açık sitede görünecek.";
     galleryForm.reset();
+    setGalleryConnection(connected);
     showMessage(galleryFeedback, "");
     galleryDialog.showModal();
-    galleryToken.focus();
+    (connected ? gallerySubmit : galleryToken).focus();
+  });
+
+  disconnectGallery.addEventListener("click", async () => {
+    if (saving) return;
+    saving = true;
+    disconnectGallery.disabled = true;
+    try {
+      await galleryPublisher.disconnect();
+      galleryCheck += 1;
+      setGalleryConnection(false);
+      showMessage(galleryStatus, "GitHub bağlantısı bu tarayıcıdan kaldırıldı.");
+      (galleryPublish.hidden ? galleryEdit : galleryPublish).focus();
+    } catch {
+      showMessage(galleryStatus, "GitHub bağlantısı kaldırılamadı. Sayfayı yenileyip yeniden deneyin.");
+    } finally {
+      disconnectGallery.disabled = false;
+      saving = false;
+    }
   });
 
   cancelGalleryPublish.addEventListener("click", () => { if (!saving) galleryDialog.close(); });
@@ -1749,9 +1893,9 @@ const galleryPublisher = (() => {
     event.preventDefault();
     if (saving || galleryPublish.hidden) return;
 
-    const token = galleryToken.value.trim();
+    const token = galleryCredentials.hidden ? null : galleryToken.value.trim();
     galleryToken.value = "";
-    if (!/^github_pat_[A-Za-z0-9_]+$/.test(token)) {
+    if (token !== null && !/^github_pat_[A-Za-z0-9_]+$/.test(token)) {
       showMessage(galleryFeedback, "GitHub’da oluşturduğunuz github_pat_ ile başlayan erişim anahtarını girin.");
       galleryToken.focus();
       return;
@@ -1765,16 +1909,20 @@ const galleryPublisher = (() => {
     saving = true;
     gallerySubmit.disabled = cancelGalleryPublish.disabled = galleryToken.disabled = true;
     showMessage(galleryFeedback, "Fotoğraflar GitHub’a kaydediliyor…");
+    let remembered;
     try {
-      await galleryPublisher.publish({
+      remembered = await galleryPublisher.publish({
         id: project.id,
         photos,
         previousPhotos: previous?.photos ?? [],
         newCard: previous ? null : fillCard(project).outerHTML,
       }, token);
     } catch (error) {
+      if (error?.cause === "github-key-required") setGalleryConnection(false);
       showMessage(galleryFeedback, error?.constructor === Error ? error.message :
-        "GitHub bağlantısı tamamlanamadı. Taslağınız saklandı. Anahtarınızı tekrar girip yeniden deneyin.");
+        "GitHub bağlantısı tamamlanamadı. Taslağınız saklandı. Yeniden deneyebilirsiniz.");
+      galleryToken.disabled = false;
+      if (!galleryCredentials.hidden) galleryToken.focus();
       return;
     } finally {
       gallerySubmit.disabled = cancelGalleryPublish.disabled = galleryToken.disabled = false;
@@ -1782,6 +1930,7 @@ const galleryPublisher = (() => {
     }
 
     galleryDialog.close();
+    setGalleryConnection(remembered);
     saving = true;
     try {
       await applyGalleryPublication(project, previous);
@@ -1791,12 +1940,14 @@ const galleryPublisher = (() => {
     galleryEdit.focus();
     galleryPublicLink.href = projectUrl(slug);
     galleryPublicLink.hidden = false;
-    showMessage(galleryStatus, "GitHub’a kaydedildi. Herkese açık sayfa güncelleniyor…");
+    const connectionNote = remembered ? "" : " Tarayıcı GitHub bağlantısını saklayamadı.";
+    showMessage(galleryStatus, `GitHub’a kaydedildi. Herkese açık sayfa güncelleniyor…${connectionNote}`);
     const check = ++galleryCheck;
     galleryPublisher.verify(project.id, photos).then((confirmed) => {
       if (galleryCheck !== check || pageRoute !== slug) return;
-      showMessage(galleryStatus, confirmed ? "Galeri herkese açık proje sayfasında güncellendi." :
-        "Fotoğraflar GitHub’a kaydedildi. Herkese açık sayfanın güncellenmesi birkaç dakika sürebilir.");
+      const message = confirmed ? "Galeri herkese açık proje sayfasında güncellendi." :
+        "Fotoğraflar GitHub’a kaydedildi. Herkese açık sayfanın güncellenmesi birkaç dakika sürebilir.";
+      showMessage(galleryStatus, message + connectionNote);
     });
   });
 
@@ -1810,6 +1961,7 @@ const galleryPublisher = (() => {
     if (!event.persisted || editor.open || saving) return;
     await loadDraft();
     render();
+    refreshGalleryConnection();
   });
   list.addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]");
@@ -1963,6 +2115,7 @@ const galleryPublisher = (() => {
   loadDraft().then(() => {
     manage.hidden = false;
     readRoute();
+    refreshGalleryConnection();
   });
 })();
 
