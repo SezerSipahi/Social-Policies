@@ -99,6 +99,9 @@ img { display: block; max-width: 100%; }
   cursor: pointer;
 }
 .print-trigger:hover { background: var(--blue-active); }
+.masthead-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+.masthead-actions .editor-link { min-height: 36px; white-space: nowrap; }
+.admin-status { margin-block: 0 10px; color: var(--body); font-size: 13px; line-height: 1.55; }
 
 .opening { padding-block: clamp(33px, 5vw, 63px) 0; }
 .opening-grid {
@@ -515,7 +518,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .masthead, .opening-actions, .field-photo, .quarter-navigation, .skip, .footer a, summary span,
   #manage-projects, .project-management, .project-status, .project-card-actions, .editor-dialog,
   .project-page-link, .project-back, #edit-project-page, #edit-project-photos, #publish-project-photos,
-  .gallery-public-link, #connect-gallery-github, #disconnect-gallery-github { display: none !important; }
+  .gallery-public-link { display: none !important; }
   .shell { width: 100%; }
   .opening, .section { padding-block: 14px; }
   .opening-grid { display: block; padding-bottom: 0; }
@@ -552,8 +555,12 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
         <a href="#takvim">Faaliyet Takvimi</a>
         <a href="#onemli-gunler">Önemli Günler</a>
       </nav>
-      <button type="button" class="print-trigger" id="print-plan" hidden>Planı yazdır</button>
+      <div class="masthead-actions">
+        <button type="button" class="print-trigger" id="print-plan" hidden>Planı yazdır</button>
+        <button type="button" class="editor-link" id="site-admin" hidden>GitHub ile yönet</button>
+      </div>
     </div>
+    <p class="shell admin-status" id="admin-status" role="status" hidden></p>
   </header>
 
   <main id="icerik" tabindex="-1">
@@ -918,8 +925,6 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
           <div class="editor-toolbar">
             <button type="button" class="editor-button" id="edit-project-photos">Fotoğraf ekle</button>
             <button type="button" class="editor-button editor-primary" id="publish-project-photos" hidden>Fotoğrafları yayımla</button>
-            <button type="button" class="editor-link" id="connect-gallery-github" hidden>GitHub anahtarını kaydet</button>
-            <button type="button" class="editor-link" id="disconnect-gallery-github" hidden>GitHub bağlantısını kaldır</button>
           </div>
         </header>
         <p id="gallery-publish-status" class="project-status" role="status" hidden></p>
@@ -968,7 +973,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
         <div class="editor-fields gallery-publish-fields">
           <p id="gallery-publish-summary"></p>
           <div id="gallery-credential-fields" class="gallery-credential-fields" hidden>
-            <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’da erişim anahtarı oluştur</a>. Depo olarak <strong>SezerSipahi/Social-Policies</strong> seçin, <strong>Contents</strong> iznini <strong>Read and write</strong> yapın.</p>
+            <p><strong>SezerSipahi</strong> hesabınızla <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’da erişim anahtarı oluşturun</a>. Depo olarak <strong>SezerSipahi/Social-Policies</strong> seçin, <strong>Contents</strong> iznini <strong>Read and write</strong> yapın.</p>
             <label>GitHub erişim anahtarı <input type="password" id="gallery-publish-token" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_…" aria-describedby="gallery-credential-hint"></label>
             <p id="gallery-credential-hint">Anahtar, sonraki yayınlar için bu tarayıcıda şifreli olarak saklanır.</p>
           </div>
@@ -993,7 +998,9 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 <script>
 const galleryPublisher = (() => {
   const site = "https://sezersipahi.github.io/Social-Policies/";
-  const repository = "https://api.github.com/repos/SezerSipahi/Social-Policies";
+  const apiRoot = "https://api.github.com";
+  const repository = `${apiRoot}/repos/SezerSipahi/Social-Policies`;
+  const ownerId = 107467809;
   const contents = `${repository}/contents/index.html`;
   const page = location.origin + location.pathname;
   const enabled = page === site || page === `${site}index.html`;
@@ -1050,9 +1057,17 @@ const galleryPublisher = (() => {
     });
   }
 
-  async function hasConnection() {
+  async function verifyConnection() {
     if (!enabled) return false;
-    return Boolean(await accessConnection("read").catch(() => null));
+    let connection;
+    try {
+      connection = await savedToken();
+      await checkOwner(connection.token);
+      return (await accessConnection("read"))?.id === connection.id;
+    } catch (error) {
+      if (connection && error?.cause === "github-key-required") await disconnect(connection.id).catch(() => {});
+      return false;
+    }
   }
 
   function disconnect(id) {
@@ -1136,15 +1151,27 @@ const galleryPublisher = (() => {
 
   function checkResponse(response) {
     if (response.ok) return;
+    if (response.status === 401) {
+      throw new Error("GitHub anahtarının süresi dolmuş veya anahtar iptal edilmiş. Geçerli bir anahtar girin.",
+        { cause: "github-key-required" });
+    }
     if (response.status === 429 || response.headers.get("X-RateLimit-Remaining") === "0") {
       throw new Error("GitHub işlem sınırına ulaştı. Biraz sonra yeniden deneyin.");
     }
-    if ([401, 403, 404].includes(response.status)) {
+    if ([403, 404].includes(response.status)) {
       throw new Error("GitHub izin vermedi. Anahtarın süresini ve Social-Policies deposu için Contents yazma iznini kontrol edin.",
         { cause: "github-access" });
     }
     if (response.status === 413) throw new Error("Fotoğraflar yayın dosyası için fazla büyük. Birkaç fotoğrafı kaldırıp yeniden deneyin.");
     throw new Error(`GitHub yayın dosyasını güncelleyemedi (${response.status}). Yeniden deneyebilirsiniz.`);
+  }
+
+  async function checkOwner(token) {
+    const response = await api(`${apiRoot}/user`, token);
+    checkResponse(response);
+    if ((await response.json()).id !== ownerId) {
+      throw new Error("Yönetim için SezerSipahi GitHub hesabına ait bir erişim anahtarı girin.", { cause: "github-key-required" });
+    }
   }
 
   async function readFileInfo(token) {
@@ -1157,6 +1184,7 @@ const galleryPublisher = (() => {
 
   async function connect(token) {
     if (!enabled) throw new Error("GitHub bağlantısını herkese açık proje sayfasından kurun.");
+    await checkOwner(token);
     await readFileInfo(token);
     try {
       await remember(token);
@@ -1216,25 +1244,17 @@ const galleryPublisher = (() => {
     }
   }
 
-  async function publish(update, enteredToken) {
+  async function publish(update) {
     if (!enabled) throw new Error("Fotoğrafları herkese açık proje sayfasından yayımlayın.");
-    const connection = enteredToken ? null : await savedToken();
+    const connection = await savedToken();
     try {
-      await publishRevision(update, connection?.token ?? enteredToken);
+      await checkOwner(connection.token);
+      await publishRevision(update, connection.token);
     } catch (error) {
-      if (connection && error?.cause === "github-access") {
+      if (error?.cause === "github-key-required") {
         await disconnect(connection.id).catch(() => {});
-        throw new Error(error.message, { cause: "github-key-required" });
       }
       throw error;
-    }
-
-    if (connection) return hasConnection();
-    try {
-      await remember(enteredToken);
-      return true;
-    } catch {
-      return false;
     }
   }
 
@@ -1256,7 +1276,7 @@ const galleryPublisher = (() => {
     return false;
   }
 
-  return { enabled, samePhotos, serialize, publish, verify, hasConnection, connect, disconnect };
+  return { enabled, samePhotos, serialize, publish, verify, verifyConnection, connect, disconnect };
 })();
 
 (() => {
@@ -1271,6 +1291,8 @@ const galleryPublisher = (() => {
   const photoTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
   const list = document.querySelector("#project-list");
   const template = document.querySelector("#project-card-template");
+  const siteAdmin = document.querySelector("#site-admin");
+  const adminStatus = document.querySelector("#admin-status");
   const manage = document.querySelector("#manage-projects");
   const toolbar = document.querySelector("#project-management");
   const add = document.querySelector("#add-project");
@@ -1301,8 +1323,6 @@ const galleryPublisher = (() => {
   const galleryToken = document.querySelector("#gallery-publish-token");
   const galleryCredentials = document.querySelector("#gallery-credential-fields");
   const gallerySavedConnection = document.querySelector("#gallery-saved-connection");
-  const connectGallery = document.querySelector("#connect-gallery-github");
-  const disconnectGallery = document.querySelector("#disconnect-gallery-github");
   const galleryFeedback = document.querySelector("#gallery-publish-feedback");
   const gallerySubmit = galleryForm.querySelector('button[type="submit"]');
   const cancelGalleryPublish = document.querySelector("#cancel-gallery-publish");
@@ -1342,7 +1362,12 @@ const galleryPublisher = (() => {
   let pageRoute = null;
   let draftRoute = false;
   let galleryCheck = 0;
-  let connectingGallery = false;
+  let openingManagement = false;
+  let ownerVerified = false;
+
+  function canManageProjects() {
+    return !galleryPublisher.enabled || ownerVerified;
+  }
 
   function parseJson(value) {
     try {
@@ -1421,6 +1446,7 @@ const galleryPublisher = (() => {
   }
 
   async function loadDraft() {
+    if (!canManageProjects()) return;
     if (!storageAvailable) return;
 
     try {
@@ -1497,9 +1523,10 @@ const galleryPublisher = (() => {
     gallery.hidden = !project;
     const photos = project?.photos ?? [];
     gallery.querySelector("#project-gallery-empty").hidden = photos.length > 0;
+    galleryEdit.hidden = !canManageProjects();
     galleryEdit.textContent = photos.length ? "Fotoğrafları düzenle" : "Fotoğraf ekle";
     const previous = published.find((item) => item.id === project?.id);
-    galleryPublish.hidden = !galleryPublisher.enabled || !draftRoute || !project ||
+    galleryPublish.hidden = !galleryPublisher.enabled || !ownerVerified || !draftRoute || !project ||
       galleryPublisher.samePhotos(photos, previous?.photos ?? []);
     gallery.querySelector("#project-gallery-photos").replaceChildren(...photos.map((photo) => {
       const figure = document.createElement("figure");
@@ -1699,7 +1726,7 @@ const galleryPublisher = (() => {
     projectPage.querySelector("#project-page-summary").textContent = project?.summary ?? missingMessage;
     projectPage.querySelector("#project-draft-label").hidden = !draftRoute || !project;
     pageBack.href = homeUrl("#projeler", draftRoute);
-    pageEdit.hidden = !project;
+    pageEdit.hidden = !project || !canManageProjects();
     const target = projectPage.querySelector("#project-page-target");
     target.hidden = !project?.target;
     target.querySelector("dd").textContent = project?.target ?? "";
@@ -1717,6 +1744,8 @@ const galleryPublisher = (() => {
 
   function render() {
     const onProjectPage = pageRoute !== null;
+    siteAdmin.textContent = ownerVerified ? "Yönetimden çık" : "GitHub ile yönet";
+    manage.hidden = !canManageProjects();
     for (const section of overview) section.hidden = onProjectPage;
     for (const [link, hash] of navigation) link.href = onProjectPage ? homeUrl(hash) : hash;
     document.getElementById("print-plan").textContent = onProjectPage ? "Projeyi yazdır" : "Planı yazdır";
@@ -1737,7 +1766,7 @@ const galleryPublisher = (() => {
   function readRoute() {
     const params = new URLSearchParams(location.search);
     pageRoute = params.get("proje");
-    draftRoute = params.get("taslak") === "1";
+    draftRoute = canManageProjects() && params.get("taslak") === "1";
     managing = pageRoute === null && draftRoute;
     showMessage(pageStatus, "");
     showMessage(galleryStatus, "");
@@ -1746,7 +1775,7 @@ const galleryPublisher = (() => {
   }
 
   function keepSessionDraft(event) {
-    if (storageAvailable || !draft || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!canManageProjects() || storageAvailable || !draft || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest("a[href]");
     if (!link || new URL(link.href).searchParams.get("taslak") !== "1") return;
 
@@ -1767,6 +1796,7 @@ const galleryPublisher = (() => {
   }
 
   function openEditor(project, trigger = null) {
+    if (!canManageProjects()) return;
     form.reset();
     editSession += 1;
     editTrigger = trigger;
@@ -1805,7 +1835,7 @@ const galleryPublisher = (() => {
   }
 
   manage.addEventListener("click", async () => {
-    if (saving) return;
+    if (saving || !canManageProjects()) return;
     manage.disabled = true;
     managing = !managing;
     if (managing) await loadDraft();
@@ -1818,7 +1848,7 @@ const galleryPublisher = (() => {
 
   add.addEventListener("click", () => { if (!saving) openEditor(); });
   async function openPageEditor(event) {
-    if (saving || editor.open) return;
+    if (saving || editor.open || !canManageProjects()) return;
     const trigger = event.currentTarget;
     await loadDraft();
     if (editor.open) return;
@@ -1832,65 +1862,81 @@ const galleryPublisher = (() => {
   pageEdit.addEventListener("click", openPageEditor);
   galleryEdit.addEventListener("click", openPageEditor);
 
-  function setGalleryConnection(connected) {
-    galleryCredentials.hidden = connected;
-    galleryToken.required = !connected;
-    gallerySavedConnection.hidden = !connected;
-    connectGallery.hidden = !galleryPublisher.enabled || connected;
-    disconnectGallery.hidden = !connected;
+  function setGalleryDialogMode(opening) {
+    openingManagement = opening;
+    gallerySummary.hidden = opening;
+    galleryCredentials.hidden = !opening;
+    galleryToken.required = opening;
+    gallerySavedConnection.hidden = opening;
+    galleryTitle.textContent = opening ? "Yönetimi aç" : "Fotoğrafları yayımla";
+    gallerySubmit.textContent = opening ? "Yönetimi aç" : "Herkese açık yayımla";
   }
 
-  async function refreshGalleryConnection() {
-    const connected = await galleryPublisher.hasConnection();
-    if (!galleryDialog.open && !saving) setGalleryConnection(connected);
+  async function refreshOwnerConnection() {
+    if (!galleryPublisher.enabled || editor.open || galleryDialog.open || saving) return;
+    const verified = await galleryPublisher.verifyConnection();
+    if (editor.open || galleryDialog.open || saving || verified === ownerVerified) return;
+    ownerVerified = verified;
+    if (verified) await loadDraft();
+    else showMessage(adminStatus, "");
+    readRoute();
   }
 
-  async function openGalleryDialog(event) {
-    const button = event.currentTarget;
-    if (saving || galleryDialog.open || button.hidden) return;
-    const slug = pageRoute;
-    button.disabled = true;
-    const connected = await galleryPublisher.hasConnection();
-    button.disabled = false;
-    const project = projectsInEditor().find((item) => projectSlug(item) === slug);
-    if (saving || editor.open || galleryDialog.open || !project || pageRoute !== slug) return;
-    setGalleryConnection(connected);
-    connectingGallery = button === connectGallery;
-    if (connectingGallery && connected) {
-      disconnectGallery.focus();
-      return;
-    }
-    const alreadyPublished = published.some((item) => item.id === project.id);
-    gallerySummary.hidden = connectingGallery;
-    gallerySummary.textContent = alreadyPublished
+  galleryPublish.addEventListener("click", () => {
+    if (saving || editor.open || galleryDialog.open || galleryPublish.hidden) return;
+    const project = projectsInEditor().find((item) => projectSlug(item) === pageRoute);
+    if (!project) return;
+    gallerySummary.textContent = published.some((item) => item.id === project.id)
       ? "Bu projenin galerisindeki değişiklikler herkese açık sitede görünecek."
       : "Bu yeni projenin planı ve fotoğrafları birlikte herkese açık sitede görünecek.";
-    galleryTitle.textContent = connectingGallery ? "GitHub anahtarını kaydet" : "Fotoğrafları yayımla";
-    gallerySubmit.textContent = connectingGallery ? "Anahtarı kaydet" : "Herkese açık yayımla";
     galleryForm.reset();
+    setGalleryDialogMode(false);
     showMessage(galleryFeedback, "");
     galleryDialog.showModal();
-    (connected ? gallerySubmit : galleryToken).focus();
-  }
+    gallerySubmit.focus();
+  });
 
-  galleryPublish.addEventListener("click", openGalleryDialog);
-  connectGallery.addEventListener("click", openGalleryDialog);
+  siteAdmin.addEventListener("click", async () => {
+    if (saving || editor.open || galleryDialog.open || !galleryPublisher.enabled) return;
+    showMessage(adminStatus, "");
+    if (!ownerVerified) {
+      siteAdmin.disabled = true;
+      await refreshOwnerConnection();
+      siteAdmin.disabled = false;
+      if (ownerVerified) {
+        showMessage(adminStatus, "Yönetim açıldı.");
+        siteAdmin.focus();
+        return;
+      }
+      galleryForm.reset();
+      setGalleryDialogMode(true);
+      showMessage(galleryFeedback, "");
+      galleryDialog.showModal();
+      galleryToken.focus();
+      return;
+    }
 
-  disconnectGallery.addEventListener("click", async () => {
-    if (saving) return;
     saving = true;
-    disconnectGallery.disabled = true;
+    siteAdmin.disabled = true;
     try {
       await galleryPublisher.disconnect();
+      ownerVerified = false;
       galleryCheck += 1;
-      setGalleryConnection(false);
-      showMessage(galleryStatus, "GitHub bağlantısı bu tarayıcıdan kaldırıldı.");
-      connectGallery.focus();
+      const url = new URL(location.href);
+      url.searchParams.delete("taslak");
+      if (pageRoute && !published.some((item) => projectSlug(item) === pageRoute)) {
+        url.searchParams.delete("proje");
+        url.hash = "projeler";
+      }
+      history.replaceState(history.state, "", url);
+      readRoute();
+      showMessage(adminStatus, "Yönetim oturumu kapatıldı.");
     } catch {
-      showMessage(galleryStatus, "GitHub bağlantısı kaldırılamadı. Sayfayı yenileyip yeniden deneyin.");
+      showMessage(adminStatus, "Yönetim oturumu kapatılamadı. Sayfayı yenileyip yeniden deneyin.");
     } finally {
-      disconnectGallery.disabled = false;
+      siteAdmin.disabled = false;
       saving = false;
+      siteAdmin.focus();
     }
   });
 
@@ -1924,11 +1970,12 @@ const galleryPublisher = (() => {
 
   galleryForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (saving || (connectingGallery ? connectGallery.hidden : galleryPublish.hidden)) return;
+    const opening = openingManagement;
+    if (saving || (!opening && galleryPublish.hidden)) return;
 
-    const token = galleryCredentials.hidden ? null : galleryToken.value.trim();
+    const token = galleryToken.value.trim();
     galleryToken.value = "";
-    if (token !== null && !/^github_pat_[A-Za-z0-9_]+$/.test(token)) {
+    if (opening && !/^github_pat_[A-Za-z0-9_]+$/.test(token)) {
       showMessage(galleryFeedback, "GitHub’da oluşturduğunuz github_pat_ ile başlayan erişim anahtarını girin.");
       galleryToken.focus();
       return;
@@ -1936,27 +1983,30 @@ const galleryPublisher = (() => {
 
     const slug = pageRoute;
     const project = projectsInEditor().find((item) => projectSlug(item) === slug);
-    if (!project) return;
-    const previous = published.find((item) => item.id === project.id);
-    const photos = project.photos ?? [];
+    if (!opening && !project) return;
+    const previous = project && published.find((item) => item.id === project.id);
+    const photos = project?.photos ?? [];
     saving = true;
     gallerySubmit.disabled = cancelGalleryPublish.disabled = galleryToken.disabled = true;
-    showMessage(galleryFeedback, connectingGallery ? "GitHub bağlantısı doğrulanıyor…" : "Fotoğraflar GitHub’a kaydediliyor…");
-    let remembered;
+    showMessage(galleryFeedback, opening ? "GitHub hesabı doğrulanıyor…" : "Fotoğraflar GitHub’a kaydediliyor…");
     try {
-      if (connectingGallery) {
+      if (opening) {
         await galleryPublisher.connect(token);
-        remembered = true;
       } else {
-        remembered = await galleryPublisher.publish({
+        await galleryPublisher.publish({
           id: project.id,
           photos,
           previousPhotos: previous?.photos ?? [],
           newCard: previous ? null : fillCard(project).outerHTML,
-        }, token);
+        });
       }
     } catch (error) {
-      if (error?.cause === "github-key-required") setGalleryConnection(false);
+      if (!opening && error?.cause === "github-key-required") {
+        ownerVerified = false;
+        showMessage(adminStatus, "");
+        readRoute();
+        setGalleryDialogMode(true);
+      }
       showMessage(galleryFeedback, error?.constructor === Error ? error.message :
         "GitHub bağlantısı tamamlanamadı. Taslağınız saklandı. Yeniden deneyebilirsiniz.");
       galleryToken.disabled = false;
@@ -1968,11 +2018,13 @@ const galleryPublisher = (() => {
     }
 
     galleryDialog.close();
-    setGalleryConnection(remembered);
-    if (connectingGallery) {
+    if (opening) {
+      ownerVerified = true;
       galleryCheck += 1;
-      showMessage(galleryStatus, "GitHub bağlantısı kaydedildi. Fotoğraflar hazır olduğunda aynı tarayıcıdan yayımlayabilirsiniz.");
-      disconnectGallery.focus();
+      await loadDraft();
+      readRoute();
+      showMessage(adminStatus, "Yönetim açıldı. Aynı tarayıcıdaki tüm projelerde GitHub bağlantınızı kullanabilirsiniz.");
+      siteAdmin.focus();
       return;
     }
     saving = true;
@@ -1984,14 +2036,13 @@ const galleryPublisher = (() => {
     galleryEdit.focus();
     galleryPublicLink.href = projectUrl(slug);
     galleryPublicLink.hidden = false;
-    const connectionNote = remembered ? "" : " Tarayıcı GitHub bağlantısını saklayamadı.";
-    showMessage(galleryStatus, `GitHub’a kaydedildi. Herkese açık sayfa güncelleniyor…${connectionNote}`);
+    showMessage(galleryStatus, "GitHub’a kaydedildi. Herkese açık sayfa güncelleniyor…");
     const check = ++galleryCheck;
     galleryPublisher.verify(project.id, photos).then((confirmed) => {
       if (galleryCheck !== check || pageRoute !== slug) return;
       const message = confirmed ? "Galeri herkese açık proje sayfasında güncellendi." :
         "Fotoğraflar GitHub’a kaydedildi. Herkese açık sayfanın güncellenmesi birkaç dakika sürebilir.";
-      showMessage(galleryStatus, message + connectionNote);
+      showMessage(galleryStatus, message);
     });
   });
 
@@ -1999,17 +2050,20 @@ const galleryPublisher = (() => {
   pageBack.addEventListener("click", keepSessionDraft);
   window.addEventListener("popstate", () => {
     const params = new URLSearchParams(location.search);
-    if (params.get("proje") !== pageRoute || (params.get("taslak") === "1") !== draftRoute) readRoute();
+    if (params.get("proje") !== pageRoute || (canManageProjects() && params.get("taslak") === "1") !== draftRoute) readRoute();
   });
   window.addEventListener("pageshow", async (event) => {
     if (!event.persisted || editor.open || saving) return;
+    await refreshOwnerConnection();
     await loadDraft();
     render();
-    refreshGalleryConnection();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshOwnerConnection();
   });
   list.addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]");
-    if (!managing || !button || saving) return;
+    if (!canManageProjects() || !managing || !button || saving) return;
 
     const projects = projectsInEditor();
     const id = button.closest("[data-project-id]").dataset.projectId;
@@ -2040,7 +2094,7 @@ const galleryPublisher = (() => {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (saving || saveButton.disabled) return;
+    if (saving || saveButton.disabled || !canManageProjects()) return;
     const values = new FormData(form);
     const projects = projectsInEditor();
     const project = {
@@ -2071,7 +2125,7 @@ const galleryPublisher = (() => {
   });
 
   discard.addEventListener("click", async () => {
-    if (saving || !window.confirm("Bu tarayıcıdaki proje taslağı silinsin ve yayımlanan sürüme dönülsün mü?")) return;
+    if (!canManageProjects() || saving || !window.confirm("Bu tarayıcıdaki proje taslağı silinsin ve yayımlanan sürüme dönülsün mü?")) return;
     saving = true;
     const result = await storeDraft(null);
     saving = false;
@@ -2133,7 +2187,7 @@ const galleryPublisher = (() => {
   }
 
   publish.addEventListener("click", async () => {
-    if (saving) return;
+    if (saving || !canManageProjects()) return;
     publish.disabled = true;
     try {
       const page = publication.cloneNode(true);
@@ -2156,11 +2210,13 @@ const galleryPublisher = (() => {
     }
   });
 
-  loadDraft().then(() => {
-    manage.hidden = false;
+  if (galleryPublisher.enabled) {
+    siteAdmin.hidden = false;
     readRoute();
-    refreshGalleryConnection();
-  });
+    refreshOwnerConnection();
+  } else {
+    loadDraft().then(readRoute);
+  }
 })();
 
 const periodControl = document.querySelector("#quarter-navigation");
