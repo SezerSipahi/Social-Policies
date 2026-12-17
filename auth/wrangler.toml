@@ -1,0 +1,4 @@
+name = "usak-2027-auth"
+main = "worker.mjs"
+compatibility_date = "2025-04-01"
+keep_vars = true

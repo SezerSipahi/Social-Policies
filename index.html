@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eaf5ff">
   <meta name="description" content="Uşak Merkez ve iki pilot ilçe için 2027 sosyal politika projeleri, faaliyet takvimi ve önemli günler.">
+  <meta name="github-auth-origin" content="">
   <title>Uşak 2027 | Sosyal Politika Planı</title>
   <style>
 @font-face {
@@ -996,6 +997,108 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
     </div>
   </footer>
 <script>
+const githubOAuth = (() => {
+  const configured = document.querySelector('meta[name="github-auth-origin"]')?.content.trim();
+  const endpoint = configured && URL.canParse(configured) ? new URL(configured) : null;
+  const enabled = location.origin === "https://sezersipahi.github.io" &&
+    ["/Social-Policies/", "/Social-Policies/index.html"].includes(location.pathname) &&
+    endpoint?.protocol === "https:" && endpoint.href === `${endpoint.origin}/`;
+  const sessionKey = "usak-2027-github-session";
+  const loginKey = "usak-2027-github-login";
+
+  function base64url(bytes) {
+    return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  }
+
+  function request(path, { method = "GET", body, authenticated = true } = {}) {
+    const headers = {};
+    if (authenticated) {
+      const session = sessionStorage.getItem(sessionKey);
+      if (!session) throw new Error("GitHub ile yönetimi yeniden açın.", { cause: "github-key-required" });
+      headers.Authorization = `Bearer ${session}`;
+    }
+    if (body) headers["Content-Type"] = "application/json";
+    return fetch(new URL(path, endpoint), { method, headers, body: body && JSON.stringify(body),
+      credentials: "omit", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(60000) });
+  }
+
+  async function check(response) {
+    if (response.ok) return;
+    if (response.status === 401) {
+      sessionStorage.removeItem(sessionKey);
+      throw new Error("GitHub oturumunun süresi doldu. GitHub ile yönetimi yeniden açın.", { cause: "github-key-required" });
+    }
+    const message = (await response.json().catch(() => null))?.error;
+    throw new Error(typeof message === "string" ? message : "GitHub giriş sunucusuna ulaşılamadı.");
+  }
+
+  async function begin() {
+    const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+    const challenge = base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+    sessionStorage.setItem(loginKey, JSON.stringify({ verifier, returnTo: location.pathname + location.search + location.hash }));
+    const login = new URL("/auth/start", endpoint);
+    login.searchParams.set("challenge", challenge);
+    location.assign(login.href);
+  }
+
+  async function restore() {
+    if (!enabled) return;
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    if (!fragment.has("github-handoff") && !fragment.has("github-error")) return;
+
+    const attempt = JSON.parse(sessionStorage.getItem(loginKey) ?? "null");
+    sessionStorage.removeItem(loginKey);
+    const returnTo = new URL(attempt?.returnTo ?? "/Social-Policies/", location.origin);
+    history.replaceState(history.state, "", returnTo.origin === location.origin ? returnTo.href : "/Social-Policies/");
+    const failure = fragment.get("github-error");
+    if (failure) {
+      const messages = {
+        owner: "Yönetim yalnızca SezerSipahi GitHub hesabına açık.",
+        installation: "Uygulamayı GitHub’da Social-Policies deposuna kurun ve Contents yazma iznini kontrol edin.",
+        cancelled: "GitHub girişi iptal edildi.",
+      };
+      throw new Error(messages[failure] ?? "GitHub girişi tamamlanamadı. Yönetimi yeniden açın.");
+    }
+    if (!attempt?.verifier) throw new Error("GitHub girişini aynı sekmeden yeniden başlatın.");
+    const response = await request("/api/exchange", { method: "POST", authenticated: false,
+      body: { handoff: fragment.get("github-handoff"), verifier: attempt.verifier } });
+    await check(response);
+    const { session } = await response.json();
+    if (typeof session !== "string") throw new Error("GitHub oturumu açılamadı.");
+    sessionStorage.setItem(sessionKey, session);
+  }
+
+  async function verify() {
+    try {
+      const response = await request("/api/session");
+      await check(response);
+      return (await response.json()).owner === "SezerSipahi";
+    } catch {
+      return false;
+    }
+  }
+
+  async function disconnect() {
+    if (!sessionStorage.getItem(sessionKey)) return;
+    await request("/api/logout", { method: "POST" }).catch(() => {});
+    sessionStorage.removeItem(sessionKey);
+  }
+
+  async function readRevision() {
+    const response = await request("/api/revision");
+    await check(response);
+    const sha = response.headers.get("X-Publication-SHA");
+    if (!/^[a-f0-9]{40}$/.test(sha ?? "")) throw new Error("GitHub’daki yayın dosyası okunamadı.");
+    return { sha, html: await response.text() };
+  }
+
+  function writeRevision(body) {
+    return request("/api/revision", { method: "PUT", body });
+  }
+
+  return { enabled: Boolean(enabled), begin, restore, verify, disconnect, readRevision, writeRevision, check };
+})();
+
 const galleryPublisher = (() => {
   const site = "https://sezersipahi.github.io/Social-Policies/";
   const apiRoot = "https://api.github.com";
@@ -1059,6 +1162,7 @@ const galleryPublisher = (() => {
 
   async function verifyConnection() {
     if (!enabled) return false;
+    if (githubOAuth.enabled) return githubOAuth.verify();
     let connection;
     try {
       connection = await savedToken();
@@ -1071,6 +1175,7 @@ const galleryPublisher = (() => {
   }
 
   function disconnect(id) {
+    if (githubOAuth.enabled) return githubOAuth.disconnect();
     return accessConnection("remove", id);
   }
 
@@ -1184,6 +1289,7 @@ const galleryPublisher = (() => {
 
   async function connect(token) {
     if (!enabled) throw new Error("GitHub bağlantısını herkese açık proje sayfasından kurun.");
+    if (githubOAuth.enabled) throw new Error("Yönetimi GitHub hesabınızla açın.");
     await checkOwner(token);
     await readFileInfo(token);
     try {
@@ -1217,7 +1323,7 @@ const galleryPublisher = (() => {
 
   async function publishRevision({ id, photos, previousPhotos, newCard }, token) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const { sha, html } = await readRevision(token);
+      const { sha, html } = await (githubOAuth.enabled ? githubOAuth.readRevision() : readRevision(token));
       const gallery = readGallery(html);
       const exists = hasProject(html, id);
       const published = gallery.photos[id] ?? [];
@@ -1229,23 +1335,21 @@ const galleryPublisher = (() => {
       else delete gallery.photos[id];
       const withGallery = html.slice(0, gallery.start) + serialize(gallery.photos) + html.slice(gallery.end);
       const updated = newCard ? insertProject(withGallery, newCard) : withGallery;
-      const response = await api(contents, token, {
-        body: {
-          branch: "main",
-          message: "Proje sayfasından faaliyet fotoğraflarını yayımla",
-          sha,
-          content: await encode(updated),
-        },
+      const body = { sha, content: await encode(updated) };
+      const response = githubOAuth.enabled ? await githubOAuth.writeRevision(body) : await api(contents, token, {
+        body: { ...body, branch: "main", message: "Proje sayfasından faaliyet fotoğraflarını yayımla" },
       });
       if ([409, 422].includes(response.status) && attempt === 0) continue;
       if (response.status === 409) throw new Error(changedMessage);
-      checkResponse(response);
+      if (githubOAuth.enabled) await githubOAuth.check(response);
+      else checkResponse(response);
       return;
     }
   }
 
   async function publish(update) {
     if (!enabled) throw new Error("Fotoğrafları herkese açık proje sayfasından yayımlayın.");
+    if (githubOAuth.enabled) return publishRevision(update);
     const connection = await savedToken();
     try {
       await checkOwner(connection.token);
@@ -1908,6 +2012,14 @@ const galleryPublisher = (() => {
         siteAdmin.focus();
         return;
       }
+      if (githubOAuth.enabled) {
+        try {
+          await githubOAuth.begin();
+        } catch {
+          showMessage(adminStatus, "GitHub girişi başlatılamadı. Tarayıcınızın site depolama ayarlarını kontrol edin.");
+        }
+        return;
+      }
       galleryForm.reset();
       setGalleryDialogMode(true);
       showMessage(galleryFeedback, "");
@@ -2005,6 +2117,12 @@ const galleryPublisher = (() => {
         ownerVerified = false;
         showMessage(adminStatus, "");
         readRoute();
+        if (githubOAuth.enabled) {
+          galleryDialog.close();
+          showMessage(adminStatus, error.message);
+          siteAdmin.focus();
+          return;
+        }
         setGalleryDialogMode(true);
       }
       showMessage(galleryFeedback, error?.constructor === Error ? error.message :
@@ -2213,7 +2331,15 @@ const galleryPublisher = (() => {
   if (galleryPublisher.enabled) {
     siteAdmin.hidden = false;
     readRoute();
-    refreshOwnerConnection();
+    if (githubOAuth.enabled) {
+      siteAdmin.disabled = true;
+      githubOAuth.restore().catch((error) => showMessage(adminStatus, error.message)).then(() => {
+        readRoute();
+        return refreshOwnerConnection();
+      }).finally(() => { siteAdmin.disabled = false; });
+    } else {
+      refreshOwnerConnection();
+    }
   } else {
     loadDraft().then(readRoute);
   }
